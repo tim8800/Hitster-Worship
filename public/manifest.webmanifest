@@ -1,0 +1,20 @@
+{
+  "name": "Worship Hitster",
+  "short_name": "Worship Hitster",
+  "description": "Das christliche Musik-Zeitstrahlspiel auf Deutsch & Englisch",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e1a",
+  "theme_color": "#0b0e1a",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

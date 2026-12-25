@@ -1,0 +1,31 @@
+{
+  "name": "worship-hitster",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Christliches Worship-Musik-Zeitstrahlspiel (PWA) mit Spotify- & Apple-Music-Integration sowie druckfertigen 65×65 mm A4-Duplex-Karten.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "build:catalog": "node scripts/build-catalog.mjs",
+    "verify:catalog": "node scripts/verify-catalog.mjs",
+    "build:pdfs": "node scripts/generate-pdfs.mjs"
+  },
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "lucide-react": "^0.469.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "pdfkit": "^0.15.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}

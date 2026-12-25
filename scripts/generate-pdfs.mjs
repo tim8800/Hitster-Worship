@@ -1,0 +1,619 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import PDFDocument from 'pdfkit';
+import QRCode from 'qrcode';
+import { ERA_DEFINITIONS } from './curated-songs.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const SONGS_PATH = path.join(ROOT, 'src', 'data', 'songs.json');
+const PRINT_DIR = path.join(ROOT, 'print');
+
+// Exact millimeter to PDF point conversion
+const MM = 72 / 25.4;
+
+// A4 Portrait (210 × 297 mm)
+const PAGE_W = 210 * MM;
+const PAGE_H = 297 * MM;
+
+// Classic Hitster card dimensions: 65 × 65 mm, 3 cols × 4 rows = 12 cards / sheet
+const CARD_SIZE = 65 * MM;
+const COLS = 3;
+const ROWS = 4;
+const PER_PAGE = COLS * ROWS;
+
+const GRID_W = COLS * CARD_SIZE; // 195 mm
+const GRID_H = ROWS * CARD_SIZE; // 260 mm
+const MARGIN_X = (PAGE_W - GRID_W) / 2; // 7.5 mm
+const MARGIN_Y = (PAGE_H - GRID_H) / 2; // 18.5 mm
+
+const ERA_MAP = Object.fromEntries(ERA_DEFINITIONS.map((e) => [e.id, e]));
+
+const NAVY = '#101629';
+const GOLD = '#c88f18';
+const GOLD_LIGHT = '#f2d080';
+const CREAM = '#faf8f2';
+const INK = '#161b2e';
+const MUTED = '#5a6175';
+
+function drawCropMarks(doc, color = '#b8bcc9') {
+  doc.save();
+  doc.strokeColor(color).lineWidth(0.35);
+
+  const gap = 1.6 * MM;
+  const len = 4.2 * MM;
+
+  // Vertical column guides in top & bottom outer margins
+  for (let c = 0; c <= COLS; c++) {
+    const x = MARGIN_X + c * CARD_SIZE;
+    // Top
+    doc.moveTo(x, MARGIN_Y - gap - len).lineTo(x, MARGIN_Y - gap).stroke();
+    // Bottom
+    doc.moveTo(x, MARGIN_Y + GRID_H + gap).lineTo(x, MARGIN_Y + GRID_H + gap + len).stroke();
+  }
+
+  // Horizontal row guides in left & right outer margins
+  for (let r = 0; r <= ROWS; r++) {
+    const y = MARGIN_Y + r * CARD_SIZE;
+    // Left
+    doc.moveTo(MARGIN_X - gap - len, y).lineTo(MARGIN_X - gap, y).stroke();
+    // Right
+    doc.moveTo(MARGIN_X + GRID_W + gap, y).lineTo(MARGIN_X + GRID_W + gap + len, y).stroke();
+  }
+
+  // Very faint grid cut lines for easy scissor cutting
+  doc.strokeColor('#dfe2ea').lineWidth(0.25).dash(2, { space: 2 });
+  for (let c = 0; c <= COLS; c++) {
+    const x = MARGIN_X + c * CARD_SIZE;
+    doc.moveTo(x, MARGIN_Y).lineTo(x, MARGIN_Y + GRID_H).stroke();
+  }
+  for (let r = 0; r <= ROWS; r++) {
+    const y = MARGIN_Y + r * CARD_SIZE;
+    doc.moveTo(MARGIN_X, y).lineTo(MARGIN_X + GRID_W, y).stroke();
+  }
+  doc.undash();
+  doc.restore();
+}
+
+function drawQrVector(doc, text, cx, cy, size) {
+  const qr = QRCode.create(text, { errorCorrectionLevel: 'M' });
+  const modules = qr.modules.size;
+  const quiet = 1; // small clean quiet zone; surrounded by white box
+  const total = modules + quiet * 2;
+  const cell = size / total;
+  const startX = cx - size / 2;
+  const startY = cy - size / 2;
+
+  doc.save();
+  doc.fillColor('#ffffff').rect(startX, startY, size, size).fill();
+  doc.fillColor(NAVY);
+  for (let row = 0; row < modules; row++) {
+    for (let col = 0; col < modules; col++) {
+      if (qr.modules.get(row, col)) {
+        doc.rect(
+          startX + (col + quiet) * cell,
+          startY + (row + quiet) * cell,
+          cell + 0.08,
+          cell + 0.08
+        ).fill();
+      }
+    }
+  }
+  doc.restore();
+}
+
+function drawSmallCross(doc, x, y, arm, color) {
+  doc.save();
+  doc.fillColor(color);
+  const t = arm * 0.28;
+  doc.rect(x - t / 2, y - arm * 0.85, t, arm * 1.9).fill();
+  doc.rect(x - arm * 0.65, y - arm * 0.28, arm * 1.3, t).fill();
+  doc.restore();
+}
+
+function drawFrontCard(doc, song, x, y) {
+  const pad = 3.6 * MM;
+  const innerX = x + pad;
+  const innerY = y + pad;
+  const innerS = CARD_SIZE - pad * 2;
+
+  // Tintensparender cremefarbener Kartenhintergrund mit edlem Doppelrahmen (100% spoilerfrei!)
+  doc.save();
+  doc.fillColor(CREAM).rect(x, y, CARD_SIZE, CARD_SIZE).fill();
+
+  // Outer elegant navy frame
+  doc
+    .roundedRect(innerX, innerY, innerS, innerS, 3.2 * MM)
+    .lineWidth(1.35)
+    .strokeColor(NAVY)
+    .stroke();
+
+  // Inner subtle gold hairline
+  doc
+    .roundedRect(innerX + 1.4 * MM, innerY + 1.4 * MM, innerS - 2.8 * MM, innerS - 2.8 * MM, 2.2 * MM)
+    .lineWidth(0.55)
+    .strokeColor(GOLD)
+    .stroke();
+
+  // Subtle top brand bar (identical across ALL eras — zero spoilers!)
+  const cx = x + CARD_SIZE / 2;
+  drawSmallCross(doc, cx - 18.5 * MM, y + 8.9 * MM, 2.1 * MM, GOLD);
+  drawSmallCross(doc, cx + 18.5 * MM, y + 8.9 * MM, 2.1 * MM, GOLD);
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(7.2)
+    .fillColor(NAVY)
+    .text('WORSHIP HITSTER', x + 4 * MM, y + 7.2 * MM, {
+      width: CARD_SIZE - 8 * MM,
+      align: 'center',
+      characterSpacing: 0.9,
+    });
+
+  // Crisp vector QR code containing ONLY the card ID (e.g. "WH-001")
+  const qrSize = 35 * MM;
+  const qrCy = y + CARD_SIZE / 2 - 0.3 * MM;
+
+  // Thin gold frame around QR container
+  doc
+    .roundedRect(cx - qrSize / 2 - 1.2 * MM, qrCy - qrSize / 2 - 1.2 * MM, qrSize + 2.4 * MM, qrSize + 2.4 * MM, 1.8 * MM)
+    .fillColor('#ffffff')
+    .fill()
+    .lineWidth(0.6)
+    .strokeColor('#dfd5be')
+    .stroke();
+
+  drawQrVector(doc, song.id, cx, qrCy, qrSize);
+
+  // Bottom line: Scan hint + card number (never leaks era/year!)
+  const cardLabel = `#${String(song.cardNumber).padStart(3, '0')}`;
+  doc
+    .font('Helvetica')
+    .fontSize(6.1)
+    .fillColor(MUTED)
+    .text('SCANNEN & RATEN', x + 5 * MM, y + CARD_SIZE - 11.4 * MM, {
+      width: CARD_SIZE - 10 * MM,
+      align: 'center',
+      characterSpacing: 0.7,
+    });
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(7.8)
+    .fillColor(GOLD)
+    .text(cardLabel, x + 5 * MM, y + CARD_SIZE - 8.4 * MM, {
+      width: CARD_SIZE - 10 * MM,
+      align: 'center',
+    });
+
+  doc.restore();
+}
+
+function fitTextSize(doc, text, maxWidth, startSize, minSize, font = 'Helvetica-Bold', maxLines = 2) {
+  let size = startSize;
+  doc.font(font);
+  while (size > minSize) {
+    doc.fontSize(size);
+    const h = doc.heightOfString(text, { width: maxWidth, align: 'center', lineGap: 0.6 });
+    const lineH = doc.currentLineHeight(false) + 0.6;
+    if (h <= lineH * maxLines + 1.5) return size;
+    size -= 0.4;
+  }
+  return minSize;
+}
+
+function drawBackCard(doc, song, x, y) {
+  const era = ERA_MAP[song.era] || ERA_DEFINITIONS[3];
+  const pad = 3.6 * MM;
+  const innerX = x + pad;
+  const innerY = y + pad;
+  const innerS = CARD_SIZE - pad * 2;
+  const contentW = innerS - 6 * MM;
+  const contentX = innerX + 3 * MM;
+
+  doc.save();
+  doc.fillColor('#ffffff').rect(x, y, CARD_SIZE, CARD_SIZE).fill();
+
+  // Subtle era-tinted card body with crisp colored border
+  doc
+    .roundedRect(innerX, innerY, innerS, innerS, 3.2 * MM)
+    .fillColor(era.light)
+    .fill()
+    .lineWidth(1.45)
+    .strokeColor(era.color)
+    .stroke();
+
+  // Top colored header band (shows era on answer side!)
+  doc.save();
+  doc.roundedRect(innerX, innerY, innerS, 9.2 * MM, 3.0 * MM).clip();
+  doc.fillColor(era.color).rect(innerX, innerY, innerS, 9.2 * MM).fill();
+  doc.restore();
+  // Square off lower corners of header band
+  doc.fillColor(era.color).rect(innerX, innerY + 5.2 * MM, innerS, 4.0 * MM).fill();
+
+  // Language pill on top-left of header + era label centered/right
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(6.6)
+    .fillColor('#ffffff')
+    .text(`${era.label.toUpperCase()}  •  ${song.language.toUpperCase()}`, innerX + 2 * MM, innerY + 3.0 * MM, {
+      width: innerS - 4 * MM,
+      align: 'center',
+      characterSpacing: 0.6,
+    });
+
+  // Huge, unmistakable YEAR
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(31)
+    .fillColor(NAVY)
+    .text(String(song.year), contentX, innerY + 13.0 * MM, {
+      width: contentW,
+      align: 'center',
+    });
+
+  // Gold divider under year
+  const divY = innerY + 27.6 * MM;
+  doc
+    .moveTo(x + CARD_SIZE / 2 - 11 * MM, divY)
+    .lineTo(x + CARD_SIZE / 2 + 11 * MM, divY)
+    .lineWidth(0.9)
+    .strokeColor(GOLD)
+    .stroke();
+
+  // Song title (auto-sized to fit cleanly up to 3 lines)
+  const titleSize = fitTextSize(doc, song.title, contentW, 9.6, 6.8, 'Helvetica-Bold', 3);
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(titleSize)
+    .fillColor(INK)
+    .text(song.title, contentX, divY + 2.8 * MM, {
+      width: contentW,
+      align: 'center',
+      lineGap: 0.7,
+    });
+
+  const afterTitleY = Math.min(doc.y + 1.2 * MM, innerY + innerS - 13.5 * MM);
+
+  // Artist / Composer
+  const artistSize = fitTextSize(doc, song.artist, contentW, 7.3, 5.8, 'Helvetica', 2);
+  doc
+    .font('Helvetica')
+    .fontSize(artistSize)
+    .fillColor(MUTED)
+    .text(song.artist, contentX, afterTitleY, {
+      width: contentW,
+      align: 'center',
+      lineGap: 0.5,
+    });
+
+  // Footer: card ID on right, era range on left
+  doc
+    .font('Helvetica')
+    .fontSize(5.7)
+    .fillColor('#7c8294')
+    .text(era.range, innerX + 3 * MM, innerY + innerS - 5.8 * MM, {
+      width: innerS / 2,
+      align: 'left',
+    });
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(6.2)
+    .fillColor(era.color)
+    .text(`#${String(song.cardNumber).padStart(3, '0')}`, innerX + innerS / 2 - 3 * MM, innerY + innerS - 6.0 * MM, {
+      width: innerS / 2,
+      align: 'right',
+    });
+
+  doc.restore();
+}
+
+function drawSheetMeta(doc, deckTitle, sheetNum, totalSheets, sideLabel) {
+  doc.save();
+  doc
+    .font('Helvetica')
+    .fontSize(6.8)
+    .fillColor('#8a90a2')
+    .text(
+      `Worship Hitster  •  ${deckTitle}  •  Blatt ${sheetNum}/${totalSheets}  •  ${sideLabel}`,
+      MARGIN_X,
+      6.2 * MM,
+      { width: GRID_W, align: 'center' }
+    );
+
+  doc
+    .font('Helvetica')
+    .fontSize(6.2)
+    .fillColor('#9aa0b0')
+    .text(
+      sideLabel.includes('Vorderseite')
+        ? 'Druckeinstellung: 100 % Skalierung (Tatsächliche Größe)  •  Beidseitig über LANGE KANTE wenden'
+        : 'Gespiegelte Lösungsseite (Duplex: Lange Kante wenden)  •  65 × 65 mm Hitster-Format',
+      MARGIN_X,
+      PAGE_H - 9.8 * MM,
+      { width: GRID_W, align: 'center' }
+    );
+  doc.restore();
+}
+
+async function generateCardDeckPdf(filename, deckTitle, cards) {
+  const outPath = path.join(PRINT_DIR, filename);
+  const doc = new PDFDocument({
+    size: [PAGE_W, PAGE_H],
+    margin: 0,
+    autoFirstPage: false,
+    info: {
+      Title: `Worship Hitster — ${deckTitle}`,
+      Author: 'Worship Hitster',
+      Subject: 'Druckfertige 65×65 mm A4-Duplex-Spielkarten',
+    },
+  });
+
+  const chunks = [];
+  doc.on('data', (c) => chunks.push(c));
+  const done = new Promise((resolve, reject) => {
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+  });
+
+  const totalSheets = Math.ceil(cards.length / PER_PAGE);
+
+  for (let sheet = 0; sheet < totalSheets; sheet++) {
+    const slice = cards.slice(sheet * PER_PAGE, (sheet + 1) * PER_PAGE);
+
+    // ODD PAGE: Front (QR Codes — 100% spoiler-free)
+    doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
+    drawSheetMeta(doc, deckTitle, sheet + 1, totalSheets, 'Vorderseite (QR)');
+    drawCropMarks(doc);
+
+    for (let i = 0; i < slice.length; i++) {
+      const col = i % COLS;
+      const row = Math.floor(i / COLS);
+      const x = MARGIN_X + col * CARD_SIZE;
+      const y = MARGIN_Y + row * CARD_SIZE;
+      drawFrontCard(doc, slice[i], x, y);
+    }
+
+    // EVEN PAGE: Back (Answer — HORIZONTALLY MIRRORED for Duplex "Long-Edge Binding")
+    doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
+    drawSheetMeta(doc, deckTitle, sheet + 1, totalSheets, 'Rückseite (Lösung)');
+    drawCropMarks(doc);
+
+    for (let i = 0; i < slice.length; i++) {
+      const col = i % COLS;
+      const row = Math.floor(i / COLS);
+      const mirroredCol = COLS - 1 - col;
+      const x = MARGIN_X + mirroredCol * CARD_SIZE;
+      const y = MARGIN_Y + row * CARD_SIZE;
+      drawBackCard(doc, slice[i], x, y);
+    }
+  }
+
+  doc.end();
+  const buf = await done;
+  await fs.writeFile(outPath, buf);
+  console.log(`  [PDF] ${filename} — ${cards.length} Karten, ${totalSheets * 2} Seiten (${(buf.length / 1024).toFixed(0)} KB)`);
+}
+
+async function generateRulesAndTokensPdf(totalSongs) {
+  const outPath = path.join(PRINT_DIR, 'Worship-Hitster-Regeln-und-Tokens-A4.pdf');
+  const doc = new PDFDocument({
+    size: [PAGE_W, PAGE_H],
+    margin: 0,
+    autoFirstPage: false,
+    info: {
+      Title: 'Worship Hitster — Spielregeln, Druckanleitung & Tokens',
+      Author: 'Worship Hitster',
+    },
+  });
+
+  const chunks = [];
+  doc.on('data', (c) => chunks.push(c));
+  const done = new Promise((resolve, reject) => {
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+  });
+
+  // PAGE 1: Spielregeln & Druckanleitung
+  doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
+  const m = 18 * MM;
+  const w = PAGE_W - m * 2;
+
+  // Header Banner
+  doc.fillColor(NAVY).rect(0, 0, PAGE_W, 40 * MM).fill();
+  doc.fillColor(GOLD).rect(0, 38.5 * MM, PAGE_W, 1.5 * MM).fill();
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(26)
+    .fillColor('#ffffff')
+    .text('WORSHIP HITSTER', m, 11 * MM, { width: w, align: 'center', characterSpacing: 1.5 });
+  doc
+    .font('Helvetica')
+    .fontSize(11)
+    .fillColor(GOLD_LIGHT)
+    .text(
+      `Das christliche Musik-Zeitstrahlspiel  •  ${totalSongs} deutsche & englische Songs (1529–2025)`,
+      m,
+      23.5 * MM,
+      { width: w, align: 'center' }
+    );
+
+  let y = 48 * MM;
+
+  const sectionTitle = (title) => {
+    doc.font('Helvetica-Bold').fontSize(12.5).fillColor(NAVY).text(title, m, y, { width: w });
+    y += 5.8 * MM;
+    doc.moveTo(m, y).lineTo(m + 42 * MM, y).lineWidth(1.5).strokeColor(GOLD).stroke();
+    y += 3.5 * MM;
+  };
+
+  const body = (text, gap = 2.6) => {
+    doc.font('Helvetica').fontSize(9.4).fillColor('#262b3b').text(text, m, y, { width: w, lineGap: 1.8 });
+    y = doc.y + gap * MM;
+  };
+
+  const bullet = (lead, text) => {
+    doc.font('Helvetica-Bold').fontSize(9.2).fillColor(NAVY).text(`•  ${lead}: `, m + 2 * MM, y, {
+      width: w - 2 * MM,
+      continued: true,
+      lineGap: 1.6,
+    });
+    doc.font('Helvetica').fillColor('#262b3b').text(text);
+    y = doc.y + 1.8 * MM;
+  };
+
+  sectionTitle('1. Vorbereitung');
+  body(
+    'Druckt das gewünschte Kartendeck (z. B. das Starter-Deck mit 120 ausgewogenen Karten) und schneidet die Karten entlang der Markierungen aus. Öffnet die Worship-Hitster-Website auf dem Smartphone (am besten mit Bluetooth-Box). Alle Karten liegen mit der QR-Seite nach oben als Nachziehstapel bereit.'
+  );
+  bullet('Startkarte', 'Jede Person bzw. jedes Team erhält eine zufällige Startkarte (Jahreszahl offen nach oben) als Beginn des eigenen Zeitstrahls.');
+  bullet('Tokens', 'Jede Person / jedes Team startet mit 2 Worship-Tokens (aus Seite 2 ausschneidbar).');
+
+  y += 2 * MM;
+  sectionTitle('2. Spielablauf (Original-Modus)');
+  bullet('QR scannen', 'Ein DJ / eine Spielleitung scannt den QR-Code der obersten Karte mit der Worship-Hitster-Website und drückt Play — 100 % spoilerfrei!');
+  bullet('Einordnen', 'Ordne das Lied zeitlich in deinen eigenen Zeitstrahl ein (links = älter, rechts = neuer, oder dazwischen). Tipp: Es gilt das originale Entstehungs-/Erstveröffentlichungsjahr!');
+  bullet('Dazwischenrufen (Token!)', 'Meint ein anderes Team, dass die Karte falsch liegt, kann es 1 Token abgeben und eine alternative Position nennen, bevor aufgelöst wird. Liegt es richtig, bekommt es die Karte!');
+  bullet('Auflösen', 'Dreht die Karte um. Liegt sie korrekt zwischen den Nachbarkarten (gleiches Jahr zählt immer als richtig), bleibt sie im Zeitstrahl. Wer zuerst 10 Karten im Zeitstrahl hat, gewinnt!');
+  bullet('Bonus-Token', 'Wer zusätzlich Titel UND Interpret / Komponist korrekt nennt, erhält 1 Worship-Token (max. 5). Mit 3 Tokens darf man eine neue Karte kaufen, ohne raten zu müssen.');
+
+  y += 2 * MM;
+  sectionTitle('3. Spielvarianten für die Jugendarbeit');
+  bullet('Team-Battle', 'Perfekt für 8–30 Leute: Bildet 2–4 Gruppen. Jeder Tisch baut gemeinsam einen Zeitstrahl. Bei Gleichstand gewinnt das Team mit mehr Tokens.');
+  bullet('Profi-Modus', 'Titel, Interpret UND exakte Jahreszahl (bzw. ±2 Jahre bei Klassikern) ansagen, bevor die Karte umgedreht wird.');
+  bullet('Schnellrunde', 'Ohne Karten spielen: Im Tab „Spielen“ auf „Digital ziehen“ tippen und direkt am Smartphone spielen.');
+
+  y += 2 * MM;
+  sectionTitle('4. Epochen-Farbcodierung (nur auf der Lösungsseite)');
+  const swatchW = w / ERA_DEFINITIONS.length;
+  for (let i = 0; i < ERA_DEFINITIONS.length; i++) {
+    const era = ERA_DEFINITIONS[i];
+    const sx = m + i * swatchW;
+    doc.roundedRect(sx, y, swatchW - 2.5 * MM, 11.5 * MM, 2 * MM).fillColor(era.color).fill();
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(7.6)
+      .fillColor('#ffffff')
+      .text(era.label.toUpperCase(), sx + 1.5 * MM, y + 2.3 * MM, { width: swatchW - 5.5 * MM, align: 'center' });
+    doc
+      .font('Helvetica')
+      .fontSize(6.6)
+      .fillColor('#f8fafc')
+      .text(era.range, sx + 1.5 * MM, y + 6.3 * MM, { width: swatchW - 5.5 * MM, align: 'center' });
+  }
+  y += 16.5 * MM;
+
+  // Print instructions box
+  doc.roundedRect(m, y, w, 34 * MM, 3 * MM).fillColor(CREAM).fill().lineWidth(1).strokeColor(GOLD).stroke();
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(11)
+    .fillColor(NAVY)
+    .text('Druckanleitung für perfekte Duplex-Karten (65 × 65 mm)', m + 5 * MM, y + 4 * MM, { width: w - 10 * MM });
+  doc
+    .font('Helvetica')
+    .fontSize(8.8)
+    .fillColor('#262b3b')
+    .text(
+      '1. Papier: Empfohlen sind 200–300 g/m² weißer Karton (oder normales Papier + Laminierfolie).\n' +
+        '2. Skalierung: UNBEDINGT auf „100 %“ bzw. „Tatsächliche Größe“ drucken (nicht „An Seite anpassen“!).\n' +
+        '3. Beidseitig drucken: Einstellung „Über LANGE KANTE wenden“ wählen — die Lösungsseiten sind bereits passgenau gespiegelt.\n' +
+        '4. Testdruck: Druckt zuerst nur Seite 1 & 2 zur Kontrolle. Falls euer Drucker 1–2 mm Versatz hat, sind die 3 mm Innenränder als Puffer eingeplant.',
+      m + 5 * MM,
+      y + 10.5 * MM,
+      { width: w - 10 * MM, lineGap: 2.3 }
+    );
+
+  // PAGE 2: 24 Ausschneidbare Worship-Tokens (Ø 36 mm)
+  doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(16)
+    .fillColor(NAVY)
+    .text('WORSHIP HITSTER — TOKENS', m, 13 * MM, { width: w, align: 'center', characterSpacing: 1 });
+  doc
+    .font('Helvetica')
+    .fontSize(8.8)
+    .fillColor(MUTED)
+    .text('24 ausschneidbare Spiel-Tokens (Ø 36 mm)  •  Auf dickerem Karton drucken oder laminieren', m, 20.5 * MM, {
+      width: w,
+      align: 'center',
+    });
+
+  const tCols = 4;
+  const tRows = 6;
+  const diameter = 36 * MM;
+  const radius = diameter / 2;
+  const gapX = 7 * MM;
+  const gapY = 5.5 * MM;
+  const tGridW = tCols * diameter + (tCols - 1) * gapX;
+  const tGridH = tRows * diameter + (tRows - 1) * gapY;
+  const tStartX = (PAGE_W - tGridW) / 2;
+  const tStartY = 30 * MM + (PAGE_H - 38 * MM - tGridH) / 2;
+
+  for (let r = 0; r < tRows; r++) {
+    for (let c = 0; c < tCols; c++) {
+      const cx = tStartX + c * (diameter + gapX) + radius;
+      const cy = tStartY + r * (diameter + gapY) + radius;
+
+      // Dashed cut circle
+      doc
+        .circle(cx, cy, radius + 1.2 * MM)
+        .lineWidth(0.45)
+        .strokeColor('#c3c7d4')
+        .dash(2.5, { space: 2 })
+        .stroke()
+        .undash();
+
+      // Token body
+      doc.circle(cx, cy, radius).fillColor(NAVY).fill();
+      doc.circle(cx, cy, radius - 2 * MM).lineWidth(1.2).strokeColor(GOLD).stroke();
+      doc.circle(cx, cy, radius - 4 * MM).lineWidth(0.4).strokeColor(GOLD_LIGHT).stroke();
+
+      // Cross icon
+      drawSmallCross(doc, cx, cy - 3.6 * MM, 4.2 * MM, GOLD);
+
+      doc
+        .font('Helvetica-Bold')
+        .fontSize(6.8)
+        .fillColor(GOLD_LIGHT)
+        .text('WORSHIP', cx - radius, cy + 3.2 * MM, { width: diameter, align: 'center', characterSpacing: 0.7 });
+      doc
+        .font('Helvetica-Bold')
+        .fontSize(6.2)
+        .fillColor('#ffffff')
+        .text('TOKEN', cx - radius, cy + 6.3 * MM, { width: diameter, align: 'center', characterSpacing: 1.0 });
+    }
+  }
+
+  doc.end();
+  const buf = await done;
+  await fs.writeFile(outPath, buf);
+  console.log(`  [PDF] Worship-Hitster-Regeln-und-Tokens-A4.pdf — 2 Seiten (${(buf.length / 1024).toFixed(0)} KB)`);
+}
+
+async function main() {
+  await fs.mkdir(PRINT_DIR, { recursive: true });
+  const raw = await fs.readFile(SONGS_PATH, 'utf8');
+  const songs = JSON.parse(raw);
+
+  console.log(`Generating print-ready 65×65 mm A4 Duplex PDFs from ${songs.length} verified songs...`);
+
+  const starter = songs.filter((s) => s.starterDeck);
+  const deSongs = songs.filter((s) => s.language === 'de');
+  const enSongs = songs.filter((s) => s.language === 'en');
+
+  await generateCardDeckPdf('Worship-Hitster-Starter-Deck-120-A4-Duplex.pdf', 'Starter-Deck (120 Karten)', starter);
+  await generateCardDeckPdf('Worship-Hitster-Komplett-A4-Duplex.pdf', `Komplett-Deck (${songs.length} Karten)`, songs);
+  await generateCardDeckPdf('Worship-Hitster-Deutsch-A4-Duplex.pdf', `Deutsch (${deSongs.length} Karten)`, deSongs);
+  await generateCardDeckPdf('Worship-Hitster-Englisch-A4-Duplex.pdf', `Englisch (${enSongs.length} Karten)`, enSongs);
+  await generateRulesAndTokensPdf(songs.length);
+
+  console.log('\nAll 5 PDFs generated in ./print/');
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
