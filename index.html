@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#080c17" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('wh_settings_v1');
+          var parsed = raw ? JSON.parse(raw) : {};
+          var pref = parsed && parsed.theme ? parsed.theme : 'system';
+          var resolved =
+            pref === 'light' || pref === 'dark'
+              ? pref
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark';
+          document.documentElement.dataset.theme = resolved;
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="HimmelHits" />
+    <meta
+      name="description"
+      content="Christliches Worship-Musik-Zeitstrahlspiel auf Deutsch & Englisch mit QR-Scanner, Spotify- & Apple-Music-Integration und druckfertigen Karten."
+    />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>HimmelHits — Das christliche Musik-Zeitstrahlspiel</title>
+    <script type="module" crossorigin src="./assets/index-C85D9Xv_.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bn1oajDv.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
