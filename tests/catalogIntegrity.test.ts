@@ -84,4 +84,13 @@ describe('Catalog Integrity & Immutable QR Code Lock', () => {
       expect(forbidden.test(s.recordingArtist || '')).toBe(false);
     }
   });
+
+  it('includes expanded coverage for requested artists (430+ total songs)', () => {
+    expect(songs.length).toBeGreaterThanOrEqual(430);
+    expect(songs.filter((s) => /o'bros/i.test(s.artist)).length).toBeGreaterThanOrEqual(12);
+    expect(songs.filter((s) => /brandon lake/i.test(s.artist)).length).toBeGreaterThanOrEqual(15);
+    expect(songs.filter((s) => /lauren daigle/i.test(s.artist)).length).toBeGreaterThanOrEqual(10);
+    expect(songs.filter((s) => /\bnf\b/i.test(s.artist)).length).toBeGreaterThanOrEqual(12);
+    expect(songs.filter((s) => /josiah queen/i.test(s.artist)).length).toBeGreaterThanOrEqual(12);
+  });
 });
