@@ -23,7 +23,7 @@ const BASE_SONGS = baseSongsRaw as WorshipSong[];
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: typeof PlayCircle }[] = [
   { id: 'play', label: 'Spielen', icon: PlayCircle },
-  { id: 'score', label: 'Spielstand', icon: Trophy },
+  { id: 'score', label: 'Digital', icon: Trophy },
   { id: 'catalog', label: 'Lieder', icon: Disc3 },
   { id: 'print', label: 'Drucken', icon: Printer },
   { id: 'settings', label: 'Setup', icon: Settings },
@@ -148,7 +148,15 @@ export function App() {
           />
         )}
 
-        {tab === 'score' && <GameScoreView teams={teams} onChangeTeams={setTeams} />}
+        {tab === 'score' && (
+          <GameScoreView
+            teams={teams}
+            onChangeTeams={setTeams}
+            songs={allSongs}
+            settings={settings}
+            onOpenSettings={() => setTab('settings')}
+          />
+        )}
 
         {tab === 'catalog' && (
           <CatalogView

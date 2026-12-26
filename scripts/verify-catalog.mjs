@@ -3,6 +3,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SONGS_PATH = path.join(ROOT, 'src', 'data', 'songs.json');
+const LOCK_PATH = path.join(ROOT, 'scripts', 'card-id-lock.json');
 
 async function main() {
   const raw = await fs.readFile(SONGS_PATH, 'utf8');
@@ -35,8 +36,34 @@ async function main() {
     if (s.starterDeck) starterCount++;
   }
 
+  // STRICT QR-CODE COMPATIBILITY CHECK against scripts/card-id-lock.json
+  let lockedChecked = 0;
+  try {
+    const lockRaw = await fs.readFile(LOCK_PATH, 'utf8');
+    const lock = JSON.parse(lockRaw);
+    const byId = new Map(songs.map((s) => [s.id, s]));
+    for (const [id, expected] of Object.entries(lock)) {
+      lockedChecked++;
+      const actual = byId.get(id);
+      if (!actual) {
+        errors.push(`LOCK VIOLATION: Existing QR card ID ${id} (${expected.title}) is MISSING!`);
+        continue;
+      }
+      for (const field of ['cardNumber', 'title', 'language', 'year', 'era', 'starterDeck']) {
+        if (actual[field] !== expected[field]) {
+          errors.push(
+            `LOCK VIOLATION on ${id}: field "${field}" changed from ${JSON.stringify(expected[field])} to ${JSON.stringify(actual[field])}`
+          );
+        }
+      }
+    }
+  } catch (err) {
+    errors.push(`Could not read scripts/card-id-lock.json: ${err.message}`);
+  }
+
   console.log(`Total songs: ${songs.length}`);
   console.log(`Starter deck: ${starterCount}`);
+  console.log(`QR Lock check: ${lockedChecked} locked IDs verified`);
   console.log(`Languages:`, byLang);
   console.log(`Eras:`, byEra);
   console.log(`Year range: ${Math.min(...songs.map((s) => s.year))} – ${Math.max(...songs.map((s) => s.year))}`);
@@ -69,7 +96,7 @@ async function main() {
     for (const e of errors) console.error('  -', e);
     process.exit(1);
   }
-  console.log('\nALL CATALOG CHECKS PASSED.');
+  console.log('\nALL CATALOG & QR LOCK CHECKS PASSED.');
 }
 
 main().catch((err) => {

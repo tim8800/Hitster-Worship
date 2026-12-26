@@ -1,6 +1,7 @@
 node_modules/
 dist/
 scripts/catalog-cache.json
+scripts/originals-cache.json
 .DS_Store
 *.log
 .env*

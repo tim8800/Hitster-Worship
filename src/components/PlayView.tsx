@@ -345,7 +345,14 @@ export function PlayView({
                   </div>
                 </div>
 
-                <h3 className="mystery-title">Rate das Erscheinungsjahr!</h3>
+                <h3 className="mystery-title">
+                  {preview.isPlaying && (
+                    <span className="eq-bars" aria-hidden="true">
+                      <i /><i /><i /><i />
+                    </span>
+                  )}
+                  Rate das Erscheinungsjahr!
+                </h3>
                 <p className="muted-sm mystery-sub">
                   Ordne das Lied in deinen Zeitstrahl ein. Bonus-Token für Titel &amp; Interpret!
                 </p>
@@ -451,75 +458,84 @@ export function PlayView({
                 className="flip-face flip-back glass-panel"
                 style={{ borderColor: eraMeta?.color || '#f0b429' }}
               >
-                <div className="card-badge-row">
-                  <span
-                    className="era-badge"
-                    style={{ background: eraMeta?.color || '#f0b429' }}
-                  >
-                    {eraMeta?.label} · {currentSong.language.toUpperCase()}
-                  </span>
-                  <span className="card-num-badge">#{String(currentSong.cardNumber).padStart(3, '0')}</span>
-                </div>
+                {currentSong.artworkUrl && (
+                  <div
+                    className="resolved-backdrop"
+                    style={{ backgroundImage: `url(${currentSong.artworkUrl})` }}
+                    aria-hidden="true"
+                  />
+                )}
+                <div className="flip-back-inner">
+                  <div className="card-badge-row">
+                    <span
+                      className="era-badge"
+                      style={{ background: eraMeta?.color || '#f0b429' }}
+                    >
+                      {eraMeta?.label} · {currentSong.language.toUpperCase()}
+                    </span>
+                    <span className="card-num-badge">#{String(currentSong.cardNumber).padStart(3, '0')}</span>
+                  </div>
 
-                <div className="answer-year">{currentSong.year}</div>
-                <div className="answer-divider" style={{ background: eraMeta?.color || '#f0b429' }} />
+                  <div className="answer-year">{currentSong.year}</div>
+                  <div className="answer-divider" style={{ background: eraMeta?.color || '#f0b429' }} />
 
-                <h3 className="answer-title">{currentSong.title}</h3>
-                <p className="answer-artist">{currentSong.artist}</p>
-                {currentSong.recordingArtist &&
-                  !currentSong.artist.toLowerCase().includes(currentSong.recordingArtist.toLowerCase()) && (
-                    <p className="muted-xs recording-note">
-                      Aufnahme: {currentSong.recordingArtist}
-                    </p>
-                  )}
+                  <h3 className="answer-title">{currentSong.title}</h3>
+                  <p className="answer-artist">{currentSong.artist}</p>
+                  {currentSong.recordingArtist &&
+                    !currentSong.artist.toLowerCase().includes(currentSong.recordingArtist.toLowerCase()) && (
+                      <p className="muted-xs recording-note">
+                        Aufnahme: {currentSong.recordingArtist}
+                      </p>
+                    )}
 
-                {/* Playback continues on reveal side too */}
-                <div className="answer-controls">
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => previewPlayer.toggle(currentSong, true)}
-                  >
-                    {preview.isPlaying ? <Pause size={15} /> : <Play size={15} />}
-                    <span>{preview.isPlaying ? 'Pause' : 'Weiterhören'}</span>
-                  </button>
-                  <button className="btn btn-ghost btn-sm" onClick={handlePauseAll}>
-                    Stopp
-                  </button>
-                </div>
+                  {/* Playback continues on reveal side too */}
+                  <div className="answer-controls">
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => previewPlayer.toggle(currentSong, true)}
+                    >
+                      {preview.isPlaying ? <Pause size={15} /> : <Play size={15} />}
+                      <span>{preview.isPlaying ? 'Pause' : 'Weiterhören'}</span>
+                    </button>
+                    <button className="btn btn-ghost btn-sm" onClick={handlePauseAll}>
+                      Stopp
+                    </button>
+                  </div>
 
-                {/* Direct Links to Spotify & Apple Music (safe after reveal!) */}
-                <div className="external-links">
-                  <a
-                    href={currentSong.spotifySearchUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-spotify btn-sm"
-                  >
-                    <ExternalLink size={14} />
-                    <span>In Spotify öffnen</span>
-                  </a>
-                  {currentSong.appleMusicUrl && (
+                  {/* Direct Links to Spotify & Apple Music (safe after reveal!) */}
+                  <div className="external-links">
                     <a
-                      href={currentSong.appleMusicUrl}
+                      href={currentSong.spotifySearchUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="btn btn-apple btn-sm"
+                      className="btn btn-spotify btn-sm"
                     >
                       <ExternalLink size={14} />
-                      <span>In Apple Music öffnen</span>
+                      <span>In Spotify öffnen</span>
                     </a>
-                  )}
-                </div>
+                    {currentSong.appleMusicUrl && (
+                      <a
+                        href={currentSong.appleMusicUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-apple btn-sm"
+                      >
+                        <ExternalLink size={14} />
+                        <span>In Apple Music öffnen</span>
+                      </a>
+                    )}
+                  </div>
 
-                <div className="reveal-cta-row">
-                  <button className="btn btn-ghost" onClick={() => setRevealed(false)}>
-                    <EyeOff size={16} />
-                    <span>Verdecken</span>
-                  </button>
-                  <button className="btn btn-primary" onClick={handleDrawRandom}>
-                    <SkipForward size={17} />
-                    <span>Nächste ziehen</span>
-                  </button>
+                  <div className="reveal-cta-row">
+                    <button className="btn btn-ghost" onClick={() => setRevealed(false)}>
+                      <EyeOff size={16} />
+                      <span>Verdecken</span>
+                    </button>
+                    <button className="btn btn-primary" onClick={handleDrawRandom}>
+                      <SkipForward size={17} />
+                      <span>Nächste ziehen</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

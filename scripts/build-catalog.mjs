@@ -484,32 +484,87 @@ async function main() {
 
   await saveCache(cache);
 
-  // Step 3: Select balanced 120-card starter deck & assign anti-spoiler card numbers
-  const starterSongs = selectBalancedStarterDeck(matched, Math.min(120, matched.length));
-  const starterIds = new Set(starterSongs.map((s) => s.appleMusicId));
-  const remainingSongs = matched.filter((s) => !starterIds.has(s.appleMusicId));
+  // Step 3: Preserve ALL locked QR card IDs forever; only append new songs after highest locked number
+  let lock = {};
+  let existingSongs = [];
+  try {
+    lock = JSON.parse(await fs.readFile(path.join(ROOT, 'scripts', 'card-id-lock.json'), 'utf8'));
+  } catch {
+    lock = {};
+  }
+  try {
+    existingSongs = JSON.parse(await fs.readFile(OUTPUT_PATH, 'utf8'));
+  } catch {
+    existingSongs = [];
+  }
 
-  const shuffledStarter = seededShuffle(starterSongs, 77712026);
-  const shuffledRemaining = seededShuffle(remainingSongs, 99922026);
-  const ordered = [...shuffledStarter, ...shuffledRemaining];
+  let finalSongs;
+  if (Object.keys(lock).length > 0 && existingSongs.length > 0) {
+    const matchedByKey = new Map(
+      matched.map((m) => [`${normalize(m.title)}::${m.language}`, m])
+    );
+    const usedKeys = new Set();
+    const lockedList = [];
+    let maxNum = 0;
 
-  const finalSongs = ordered.map((s, index) => {
-    const cardNumber = index + 1;
-    const id = `WH-${String(cardNumber).padStart(3, '0')}`;
-    const { _score, ...clean } = s;
-    return {
-      id,
-      cardNumber,
-      ...clean,
-      starterDeck: cardNumber <= shuffledStarter.length,
-    };
-  });
+    for (const ex of existingSongs) {
+      if (lock[ex.id]) {
+        maxNum = Math.max(maxNum, ex.cardNumber);
+        usedKeys.add(`${normalize(ex.title)}::${ex.language}`);
+        lockedList.push(ex);
+      }
+    }
+
+    const brandNew = [];
+    for (const m of matched) {
+      const k = `${normalize(m.title)}::${m.language}`;
+      if (!usedKeys.has(k)) {
+        brandNew.push(m);
+      }
+    }
+
+    const shuffledNew = seededShuffle(brandNew, 99922026);
+    const appended = shuffledNew.map((s, idx) => {
+      const cardNumber = maxNum + idx + 1;
+      const id = `WH-${String(cardNumber).padStart(3, '0')}`;
+      const { _score, ...clean } = s;
+      return {
+        id,
+        cardNumber,
+        ...clean,
+        starterDeck: false,
+      };
+    });
+
+    finalSongs = [...lockedList, ...appended].sort((a, b) => a.cardNumber - b.cardNumber);
+    console.log(`\nQR Lock preserved ${lockedList.length} existing cards; appended ${appended.length} new cards (starting at WH-${String(maxNum + 1).padStart(3, '0')}).`);
+  } else {
+    const starterSongs = selectBalancedStarterDeck(matched, Math.min(120, matched.length));
+    const starterIds = new Set(starterSongs.map((s) => s.appleMusicId));
+    const remainingSongs = matched.filter((s) => !starterIds.has(s.appleMusicId));
+
+    const shuffledStarter = seededShuffle(starterSongs, 77712026);
+    const shuffledRemaining = seededShuffle(remainingSongs, 99922026);
+    const ordered = [...shuffledStarter, ...shuffledRemaining];
+
+    finalSongs = ordered.map((s, index) => {
+      const cardNumber = index + 1;
+      const id = `WH-${String(cardNumber).padStart(3, '0')}`;
+      const { _score, ...clean } = s;
+      return {
+        id,
+        cardNumber,
+        ...clean,
+        starterDeck: cardNumber <= shuffledStarter.length,
+      };
+    });
+  }
 
   await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
   await fs.writeFile(OUTPUT_PATH, JSON.stringify(finalSongs, null, 2), 'utf8');
 
   console.log(`\nSaved ${finalSongs.length} verified songs to src/data/songs.json`);
-  console.log(`Starter deck: ${shuffledStarter.length} cards (WH-001..WH-${String(shuffledStarter.length).padStart(3, '0')})`);
+  console.log(`Starter deck: ${finalSongs.filter((s) => s.starterDeck).length} cards`);
   console.log(`Missed (${missed.length}):`);
   for (const m of missed.slice(0, 30)) {
     console.log(`  - [${m.language}/${m.year}] ${m.title} — ${m.artist} (score=${m.bestScore})`);

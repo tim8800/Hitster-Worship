@@ -1,10 +1,11 @@
-import type { AppSettings, PlayerTeam, WorshipSong } from '../types';
+import type { AppSettings, DigitalGameState, PlayerTeam, WorshipSong } from '../types';
 
 const KEYS = {
   settings: 'wh_settings_v1',
   customSongs: 'wh_custom_songs_v1',
   playedIds: 'wh_played_ids_v1',
   teams: 'wh_teams_v1',
+  digitalGame: 'wh_digital_game_v1',
   spotifyTokens: 'wh_spotify_tokens_v1',
   spotifyUriCache: 'wh_spotify_uri_cache_v1',
   spotifyPkceVerifier: 'wh_spotify_pkce_verifier_v1',
@@ -58,6 +59,13 @@ export const savePlayedIds = (ids: string[]): void => safeWrite(KEYS.playedIds, 
 
 export const loadTeams = (): PlayerTeam[] => safeRead<PlayerTeam[]>(KEYS.teams, DEFAULT_TEAMS);
 export const saveTeams = (teams: PlayerTeam[]): void => safeWrite(KEYS.teams, teams);
+
+export const loadDigitalGame = (): DigitalGameState | null =>
+  safeRead<DigitalGameState | null>(KEYS.digitalGame, null);
+export const saveDigitalGame = (state: DigitalGameState | null): void => {
+  if (!state) localStorage.removeItem(KEYS.digitalGame);
+  else safeWrite(KEYS.digitalGame, state);
+};
 
 export interface SpotifyTokenData {
   accessToken: string;

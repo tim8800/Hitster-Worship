@@ -70,3 +70,48 @@ export function getEraForYear(year: number): SongEra {
 }
 
 export type AppTab = 'play' | 'score' | 'catalog' | 'print' | 'settings';
+
+export type DigitalGameMode = 'original' | 'pro' | 'coop';
+
+export interface DigitalPlayer {
+  id: string;
+  name: string;
+  color: string;
+  tokens: number;
+  timelineIds: string[]; // song IDs sorted chronologically
+}
+
+export interface DigitalStealBid {
+  playerId: string;
+  slotIndex: number;
+}
+
+export interface DigitalResolution {
+  songId: string;
+  placedCorrectly: boolean;
+  stolenByPlayerId: string | null;
+  awardedToPlayerId: string | null;
+  correctSlotHint: string;
+  bonusClaimed: boolean;
+  proFailedRecall?: boolean;
+}
+
+export interface DigitalGameState {
+  phase: 'setup' | 'ready' | 'listening' | 'bidding' | 'resolved' | 'gameover';
+  mode: DigitalGameMode;
+  targetCards: number;
+  langFilter: 'all' | SongLanguage;
+  deckFilter: 'all' | 'starter';
+  eraFilter: 'all' | SongEra;
+  players: DigitalPlayer[];
+  activePlayerIndex: number;
+  currentSongId: string | null;
+  selectedSlotIndex: number | null;
+  stealBids: DigitalStealBid[];
+  usedSongIds: string[];
+  coopLives: number;
+  resolution: DigitalResolution | null;
+  winnerPlayerId: string | null;
+  turnCount: number;
+  lastEventMessage: string | null;
+}
