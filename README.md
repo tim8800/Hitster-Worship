@@ -78,6 +78,6 @@ Damit Safari/Chrome auf dem Smartphone die Kamera für den QR-Scanner freigibt, 
      git remote add origin https://github.com/<DEIN-NAME>/worship-hitster.git
      git push -u origin main
      ```
-  3. Im GitHub-Repository unter **Settings → Pages → Build and deployment** bei *Source* **„GitHub Actions“** wählen. Nach ca. 1 Minute ist die Seite unter `https://<DEIN-NAME>.github.io/worship-hitster/` live.
+  3. Im GitHub-Repository unter **Settings → Pages → Build and deployment** bei *Source* **„Deploy from a branch“** wählen, Branch **`gh-pages`** (`/ (root)`) auswählen und auf **Save** klicken. Nach ca. 1 Minute ist die Seite unter `https://<DEIN-NAME>.github.io/Hitster-Worship/` live.
 - **Netlify Drop:** `npm run build` ausführen und den Ordner `dist/` per Drag & Drop auf app.netlify.com/drop ziehen.
 - **Vercel:** Projektordner verbinden (`vercel` oder GitHub-Import), Build-Befehl `npm run build`, Output `dist`.
