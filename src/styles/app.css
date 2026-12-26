@@ -2306,6 +2306,85 @@ h3 {
   .pc-divider-bw { width: 14mm; height: 0.25mm; background: #111111; }
   .pc-title-bw { font-size: 6.8pt; font-weight: 800; color: #111111; line-height: 1.15; padding: 0 1.5mm; }
   .pc-artist-bw { font-size: 5.4pt; color: #444444; padding: 0 1.5mm; }
+
+  /* S/W Mini Ultra-Spar 37×37 mm Grid (5×7 = 35 cards/sheet) */
+  .a4-sheet.is-mini {
+    padding-top: 2mm;
+  }
+
+  .a4-grid-mini {
+    display: grid;
+    grid-template-columns: repeat(5, 37mm);
+    grid-template-rows: repeat(7, 37mm);
+  }
+
+  .print-card.is-bw37 {
+    width: 37mm;
+    height: 37mm;
+    padding: 1.4mm;
+    border: 0.18mm dashed #bbbbbb;
+  }
+
+  .pc-inner-front-mini {
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    border: 0.25mm solid #111111;
+    border-radius: 1.6mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4mm;
+  }
+
+  .pc-brand-mini { font-size: 4.1pt; font-weight: 800; letter-spacing: 0.04em; color: #111111; }
+  .pc-qr-mini { width: 20.5mm; height: 20.5mm; }
+  .pc-num-mini { font-size: 5.2pt; font-weight: 800; color: #111111; }
+
+  .pc-inner-back-mini {
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    border: 0.25mm solid #111111;
+    border-radius: 1.6mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    padding: 1.3mm 1.1mm;
+  }
+
+  .pc-back-top-mini {
+    width: 100%;
+    font-size: 3.9pt;
+    font-weight: 800;
+    color: #111111;
+    border-bottom: 0.2mm solid #444444;
+    padding-bottom: 0.7mm;
+    letter-spacing: 0.03em;
+  }
+
+  .pc-year-mini { font-size: 16pt; font-weight: 900; color: #000000; line-height: 1; }
+  .pc-divider-mini { width: 11mm; height: 0.2mm; background: #111111; }
+  .pc-title-mini { font-size: 5.5pt; font-weight: 800; color: #111111; line-height: 1.12; padding: 0 1mm; }
+  .pc-artist-mini { font-size: 4.4pt; color: #444444; padding: 0 1mm; }
+  .pc-foot-mini { width: 100%; display: flex; justify-content: space-between; padding: 0 1mm; font-size: 4pt; color: #555555; font-weight: 700; }
+}
+
+.preview-sample.is-mini-prev {
+  width: 126px;
+  height: 126px;
+}
+
+.preview-sample.is-mini-prev .p-qr {
+  width: 68px;
+  height: 68px;
+}
+
+.preview-sample.is-mini-prev .p-year {
+  font-size: 1.7rem;
 }
 
 /* ============================================================

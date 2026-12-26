@@ -12,7 +12,7 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
   const [deckMode, setDeckMode] = useState<'starter' | 'all' | 'custom'>('starter');
   const [langFilter, setLangFilter] = useState<'all' | SongLanguage>('all');
   const [mirrorMode, setMirrorMode] = useState<'long' | 'short'>('long');
-  const [printStyle, setPrintStyle] = useState<'color65' | 'bw48'>('bw48');
+  const [printStyle, setPrintStyle] = useState<'color65' | 'bw48' | 'bw37'>('bw37');
   const [qrMap, setQrMap] = useState<Record<string, string>>({});
 
   const selectedCards = useMemo(() => {
@@ -26,8 +26,8 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
       .sort((a, b) => a.cardNumber - b.cardNumber);
   }, [songs, deckMode, langFilter]);
 
-  const cols = printStyle === 'bw48' ? 4 : 3;
-  const rows = printStyle === 'bw48' ? 5 : 4;
+  const cols = printStyle === 'bw37' ? 5 : printStyle === 'bw48' ? 4 : 3;
+  const rows = printStyle === 'bw37' ? 7 : printStyle === 'bw48' ? 5 : 4;
   const perSheet = cols * rows;
 
   const sheets = useMemo(() => {
@@ -126,15 +126,38 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
     },
   ];
 
+  const miniPdfs = [
+    {
+      name: 'Worship-Hitster-SW-Mini-Starter-120-A4-Duplex.pdf',
+      title: 'S/W Mini Starter-Deck (120 Karten)',
+      meta: 'Nur 4 Blätter / 8 Seiten! · 37 × 37 mm · 60 % weniger Papier',
+    },
+    {
+      name: 'Worship-Hitster-SW-Mini-Komplett-A4-Duplex.pdf',
+      title: `S/W Mini Komplett (${baseCount} Karten)`,
+      meta: `Exakt ${Math.ceil(baseCount / 35)} volle Blätter! · 35 Karten pro A4-Blatt`,
+    },
+    {
+      name: 'Worship-Hitster-SW-Mini-Deutsch-A4-Duplex.pdf',
+      title: `S/W Mini Deutsch (${deCount} Karten)`,
+      meta: `${Math.ceil(deCount / 35)} Blätter · Ultra-Spar-Edition`,
+    },
+    {
+      name: 'Worship-Hitster-SW-Mini-Englisch-A4-Duplex.pdf',
+      title: `S/W Mini Englisch (${enCount} Karten)`,
+      meta: `${Math.ceil(enCount / 35)} Blätter · Ultra-Spar-Edition`,
+    },
+  ];
+
   const getMirroredSheet = (sheet: WorshipSong[]): (WorshipSong | null)[] =>
     getMirroredSheetLayout(sheet, cols, rows, mirrorMode);
 
   return (
     <div className="view-stack">
       <section className="glass-panel section-card no-print">
-        <h2><Printer size={20} /> Druck-Studio (Farbe &amp; S/W Kompakt)</h2>
+        <h2><Printer size={20} /> Druck-Studio (3 Größen: 65 / 48 / 37 mm)</h2>
         <p className="muted-sm">
-          Alle <strong>10 fertigen PDFs</strong> liegen sofort druckbereit in <code>./print/</code>.
+          Alle <strong>14 fertigen PDFs</strong> liegen sofort druckbereit in <code>./print/</code> — direkt hier herunterladbar.
         </p>
 
         <div className="compat-banner">
@@ -143,9 +166,31 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
             <strong>100 % QR-Code-Kompatibilität garantiert</strong>
             <div className="muted-xs">
               Die QR-Codes (<code>WH-001</code> bis <code>WH-{String(baseCount).padStart(3, '0')}</code>) sind in
-              Farb- und S/W-Kompakt-Edition identisch und werden durch eine Lock-Prüfung auch bei künftigen Updates niemals verändert.
+              allen 3 Größen (Farbe 65 mm, S/W Kompakt 48 mm &amp; S/W Mini 37 mm) identisch und bleiben auch bei künftigen Updates unverändert.
             </div>
           </div>
+        </div>
+
+        <h4 className="pdf-group-title">S/W Mini Ultra-Spar (37 × 37 mm · 35 Karten/Blatt · Günstigster Druck)</h4>
+        <div className="pdf-list">
+          {miniPdfs.map((pdf) => (
+            <div key={pdf.name} className="pdf-item bw-item">
+              <FileText size={19} className="pdf-icon-bw" />
+              <div className="pdf-info flex-1">
+                <strong>{pdf.title}</strong>
+                <div className="muted-xs">{pdf.meta}</div>
+                <code className="pdf-filename">print/{pdf.name}</code>
+              </div>
+              <a
+                href={`./print/${pdf.name}`}
+                download={pdf.name}
+                className="btn btn-primary btn-sm"
+              >
+                <Download size={14} />
+                <span>PDF</span>
+              </a>
+            </div>
+          ))}
         </div>
 
         <h4 className="pdf-group-title">Schwarz-Weiß Kompakt (48 × 48 mm · 20 Karten/Blatt · Toner-spar)</h4>
@@ -221,6 +266,9 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
         </div>
 
         <div className="filter-pills">
+          <button className={`pill ${printStyle === 'bw37' ? 'active' : ''}`} onClick={() => setPrintStyle('bw37')}>
+            S/W Mini (37 mm)
+          </button>
           <button className={`pill ${printStyle === 'bw48' ? 'active' : ''}`} onClick={() => setPrintStyle('bw48')}>
             S/W Kompakt (48 mm)
           </button>
@@ -260,7 +308,7 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
 
         {selectedCards.length > 0 && (
           <div className="mini-card-preview">
-            <div className={`preview-sample front-sample ${printStyle === 'bw48' ? 'is-bw' : ''}`}>
+            <div className={`preview-sample front-sample ${printStyle !== 'color65' ? 'is-bw' : ''} ${printStyle === 'bw37' ? 'is-mini-prev' : ''}`}>
               <div className="p-brand">WORSHIP HITSTER</div>
               {qrMap[selectedCards[0].id] && (
                 <img src={qrMap[selectedCards[0].id]} alt="QR Vorschau" className="p-qr" />
@@ -270,7 +318,7 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
             </div>
 
             <div
-              className={`preview-sample back-sample ${printStyle === 'bw48' ? 'is-bw' : ''}`}
+              className={`preview-sample back-sample ${printStyle !== 'color65' ? 'is-bw' : ''} ${printStyle === 'bw37' ? 'is-mini-prev' : ''}`}
               style={printStyle === 'color65' ? { borderColor: ERA_BY_ID[selectedCards[0].era].color } : undefined}
             >
               <div
@@ -293,20 +341,23 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
           const padded: (WorshipSong | null)[] = [...sheet];
           while (padded.length < perSheet) padded.push(null);
           const mirrored = getMirroredSheet(sheet);
-          const isBw = printStyle === 'bw48';
+          const isMini = printStyle === 'bw37';
+          const isBw = printStyle === 'bw48' || isMini;
+          const gridClass = isMini ? 'a4-grid-mini' : isBw ? 'a4-grid-bw' : 'a4-grid';
+          const cardSizeClass = isMini ? 'is-bw37' : isBw ? 'is-bw48' : '';
 
           return (
             <Fragment key={sIdx}>
-              <div className="a4-sheet">
-                <div className={isBw ? 'a4-grid-bw' : 'a4-grid'}>
+              <div className={`a4-sheet ${isMini ? 'is-mini' : ''}`}>
+                <div className={gridClass}>
                   {padded.map((song, i) => (
-                    <div key={i} className={`print-card ${isBw ? 'is-bw48' : ''}`}>
+                    <div key={i} className={`print-card ${cardSizeClass}`}>
                       {song && (
-                        <div className={isBw ? 'pc-inner-front-bw' : 'pc-inner-front'}>
-                          <div className="pc-brand">WORSHIP HITSTER</div>
-                          {qrMap[song.id] && <img src={qrMap[song.id]} alt={song.id} className={isBw ? 'pc-qr-bw' : 'pc-qr'} />}
+                        <div className={isMini ? 'pc-inner-front-mini' : isBw ? 'pc-inner-front-bw' : 'pc-inner-front'}>
+                          <div className={isMini ? 'pc-brand-mini' : 'pc-brand'}>WORSHIP HITSTER</div>
+                          {qrMap[song.id] && <img src={qrMap[song.id]} alt={song.id} className={isMini ? 'pc-qr-mini' : isBw ? 'pc-qr-bw' : 'pc-qr'} />}
                           {!isBw && <div className="pc-sub">SCANNEN &amp; RATEN</div>}
-                          <div className={isBw ? 'pc-num-bw' : 'pc-num'}>#{String(song.cardNumber).padStart(3, '0')}</div>
+                          <div className={isMini ? 'pc-num-mini' : isBw ? 'pc-num-bw' : 'pc-num'}>#{String(song.cardNumber).padStart(3, '0')}</div>
                         </div>
                       )}
                     </div>
@@ -314,28 +365,28 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
                 </div>
               </div>
 
-              <div className="a4-sheet">
-                <div className={isBw ? 'a4-grid-bw' : 'a4-grid'}>
+              <div className={`a4-sheet ${isMini ? 'is-mini' : ''}`}>
+                <div className={gridClass}>
                   {mirrored.map((song, i) => {
                     const em = song ? ERA_BY_ID[song.era] : null;
                     return (
-                      <div key={i} className={`print-card ${isBw ? 'is-bw48' : ''}`}>
+                      <div key={i} className={`print-card ${cardSizeClass}`}>
                         {song && em && (
                           <div
-                            className={isBw ? 'pc-inner-back-bw' : 'pc-inner-back'}
+                            className={isMini ? 'pc-inner-back-mini' : isBw ? 'pc-inner-back-bw' : 'pc-inner-back'}
                             style={!isBw ? { borderColor: em.color } : undefined}
                           >
                             <div
-                              className={isBw ? 'pc-back-top-bw' : 'pc-back-top'}
+                              className={isMini ? 'pc-back-top-mini' : isBw ? 'pc-back-top-bw' : 'pc-back-top'}
                               style={!isBw ? { background: em.color } : undefined}
                             >
                               {em.label.toUpperCase()} · {song.language.toUpperCase()}
                             </div>
-                            <div className={isBw ? 'pc-year-bw' : 'pc-year'}>{song.year}</div>
-                            <div className={isBw ? 'pc-divider-bw' : 'pc-divider'} />
-                            <div className={isBw ? 'pc-title-bw' : 'pc-title'}>{song.title}</div>
-                            <div className={isBw ? 'pc-artist-bw' : 'pc-artist'}>{song.artist}</div>
-                            <div className="pc-foot">
+                            <div className={isMini ? 'pc-year-mini' : isBw ? 'pc-year-bw' : 'pc-year'}>{song.year}</div>
+                            <div className={isMini ? 'pc-divider-mini' : isBw ? 'pc-divider-bw' : 'pc-divider'} />
+                            <div className={isMini ? 'pc-title-mini' : isBw ? 'pc-title-bw' : 'pc-title'}>{song.title}</div>
+                            <div className={isMini ? 'pc-artist-mini' : isBw ? 'pc-artist-bw' : 'pc-artist'}>{song.artist}</div>
+                            <div className={isMini ? 'pc-foot-mini' : 'pc-foot'}>
                               <span>{em.range}</span>
                               <span>#{String(song.cardNumber).padStart(3, '0')}</span>
                             </div>

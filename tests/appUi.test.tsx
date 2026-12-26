@@ -38,13 +38,13 @@ describe('Worship Hitster UI', () => {
     expect(screen.getByText('Meine Zeit steht in deinen Händen')).toBeInTheDocument();
   });
 
-  it('switches tabs and shows all 10 PDF download links in Print Studio', () => {
+  it('switches tabs and shows all 14 PDF download links in Print Studio', () => {
     render(<App />);
     const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     fireEvent.click(within(nav).getByRole('button', { name: 'Drucken' }));
 
     const downloads = screen.getAllByRole('link', { name: /PDF/i });
-    expect(downloads).toHaveLength(10);
+    expect(downloads).toHaveLength(14);
     for (const link of downloads) {
       expect(link.getAttribute('href')).toMatch(/^\.\/print\/.*\.pdf$/);
     }

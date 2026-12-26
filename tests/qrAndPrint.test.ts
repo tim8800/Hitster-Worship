@@ -71,6 +71,14 @@ describe('Duplex Print Mirroring', () => {
     ]);
   });
 
+  it('mirrors 5×7 B/W Mini grid horizontally for long-edge duplex (35 cards/sheet)', () => {
+    const sheet = Array.from({ length: 35 }, (_, i) => makeSong(i + 1));
+    const mirrored = getMirroredSheetLayout(sheet, 5, 7, 'long');
+    expect(mirrored).toHaveLength(35);
+    expect(mirrored.slice(0, 5).map((s) => s?.cardNumber)).toEqual([5, 4, 3, 2, 1]);
+    expect(mirrored.slice(30, 35).map((s) => s?.cardNumber)).toEqual([35, 34, 33, 32, 31]);
+  });
+
   it('handles partial last sheet with null padding on long-edge duplex', () => {
     const sheet = [makeSong(1), makeSong(2)];
     const mirrored = getMirroredSheetLayout(sheet, 3, 2, 'long');

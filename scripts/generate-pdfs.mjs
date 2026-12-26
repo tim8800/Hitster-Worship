@@ -1024,12 +1024,263 @@ async function generateBwRulesAndTokensPdf(totalSongs) {
   console.log(`  [PDF S/W] Worship-Hitster-SW-Regeln-und-Tokens-A4.pdf — 2 Seiten (${(buf.length / 1024).toFixed(0)} KB)`);
 }
 
+function drawBwMiniFrontCard(doc, song, x, y, size) {
+  const pad = 1.4 * MM;
+  const innerX = x + pad;
+  const innerY = y + pad;
+  const innerS = size - pad * 2;
+  const cx = x + size / 2;
+
+  doc.save();
+  // Pure white background — ultra toner/ink saving!
+  doc.fillColor('#ffffff').rect(x, y, size, size).fill();
+
+  // Crisp thin black border (zero solid fill!)
+  doc
+    .roundedRect(innerX, innerY, innerS, innerS, 1.8 * MM)
+    .lineWidth(0.6)
+    .strokeColor('#111111')
+    .stroke();
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(4.2)
+    .fillColor('#111111')
+    .text('WORSHIP HITSTER', x + 1.8 * MM, y + 3.0 * MM, {
+      width: size - 3.6 * MM,
+      align: 'center',
+      characterSpacing: 0.4,
+    });
+
+  // Crisp vector QR code containing the EXACT SAME UNCHANGED card ID (e.g. "WH-001")
+  const qrSize = 20.5 * MM;
+  const qrCy = y + size / 2 - 0.1 * MM;
+
+  doc
+    .roundedRect(cx - qrSize / 2 - 0.7 * MM, qrCy - qrSize / 2 - 0.7 * MM, qrSize + 1.4 * MM, qrSize + 1.4 * MM, 0.9 * MM)
+    .lineWidth(0.3)
+    .strokeColor('#b0b0b0')
+    .stroke();
+
+  drawQrVector(doc, song.id, cx, qrCy, qrSize);
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(5.4)
+    .fillColor('#111111')
+    .text(`#${String(song.cardNumber).padStart(3, '0')}`, x + 2 * MM, y + size - 5.4 * MM, {
+      width: size - 4 * MM,
+      align: 'center',
+    });
+
+  doc.restore();
+}
+
+function drawBwMiniBackCard(doc, song, x, y, size) {
+  const era = ERA_MAP[song.era] || ERA_DEFINITIONS[3];
+  const pad = 1.4 * MM;
+  const innerX = x + pad;
+  const innerY = y + pad;
+  const innerS = size - pad * 2;
+  const contentW = innerS - 3.2 * MM;
+  const contentX = innerX + 1.6 * MM;
+
+  doc.save();
+  doc.fillColor('#ffffff').rect(x, y, size, size).fill();
+
+  doc
+    .roundedRect(innerX, innerY, innerS, innerS, 1.8 * MM)
+    .lineWidth(0.65)
+    .strokeColor('#111111')
+    .stroke();
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(4.0)
+    .fillColor('#222222')
+    .text(`${era.label.toUpperCase()} • ${song.language.toUpperCase()}`, innerX + 1 * MM, innerY + 1.8 * MM, {
+      width: innerS - 2 * MM,
+      align: 'center',
+      characterSpacing: 0.3,
+    });
+
+  doc
+    .moveTo(innerX + 2.2 * MM, innerY + 4.9 * MM)
+    .lineTo(innerX + innerS - 2.2 * MM, innerY + 4.9 * MM)
+    .lineWidth(0.4)
+    .strokeColor('#555555')
+    .stroke();
+
+  // Prominent readable YEAR even at 37×37 mm
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(18.5)
+    .fillColor('#000000')
+    .text(String(song.year), contentX, innerY + 6.4 * MM, {
+      width: contentW,
+      align: 'center',
+    });
+
+  const divY = innerY + 15.2 * MM;
+  doc
+    .moveTo(x + size / 2 - 6 * MM, divY)
+    .lineTo(x + size / 2 + 6 * MM, divY)
+    .lineWidth(0.5)
+    .strokeColor('#000000')
+    .stroke();
+
+  const titleSize = fitTextSize(doc, song.title, contentW, 6.2, 4.4, 'Helvetica-Bold', 3);
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(titleSize)
+    .fillColor('#111111')
+    .text(song.title, contentX, divY + 1.5 * MM, {
+      width: contentW,
+      align: 'center',
+      lineGap: 0.35,
+    });
+
+  const afterTitleY = Math.min(doc.y + 0.6 * MM, innerY + innerS - 8.2 * MM);
+  const artistSize = fitTextSize(doc, song.artist, contentW, 4.8, 3.9, 'Helvetica', 2);
+  doc
+    .font('Helvetica')
+    .fontSize(artistSize)
+    .fillColor('#444444')
+    .text(song.artist, contentX, afterTitleY, {
+      width: contentW,
+      align: 'center',
+      lineGap: 0.25,
+    });
+
+  doc
+    .font('Helvetica')
+    .fontSize(3.9)
+    .fillColor('#666666')
+    .text(era.range, innerX + 1.7 * MM, innerY + innerS - 3.8 * MM, {
+      width: innerS / 2,
+      align: 'left',
+    });
+
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(4.1)
+    .fillColor('#111111')
+    .text(`#${String(song.cardNumber).padStart(3, '0')}`, innerX + innerS / 2 - 1.7 * MM, innerY + innerS - 3.9 * MM, {
+      width: innerS / 2,
+      align: 'right',
+    });
+
+  doc.restore();
+}
+
+async function generateBwMiniDeckPdf(filename, deckTitle, cards) {
+  const outPath = path.join(PRINT_DIR, filename);
+  const miniCard = 37 * MM;
+  const miniCols = 5;
+  const miniRows = 7;
+  const miniPerPage = miniCols * miniRows; // 35 cards per sheet!
+  const miniGridW = miniCols * miniCard; // 185 mm
+  const miniGridH = miniRows * miniCard; // 259 mm
+  const miniMarginX = (PAGE_W - miniGridW) / 2; // 12.5 mm
+  const miniMarginY = (PAGE_H - miniGridH) / 2; // 19 mm
+
+  const doc = new PDFDocument({
+    size: [PAGE_W, PAGE_H],
+    margin: 0,
+    autoFirstPage: false,
+    info: {
+      Title: `Worship Hitster (S/W Mini 37×37 mm) — ${deckTitle}`,
+      Author: 'Worship Hitster',
+      Subject: 'Ultra-sparsame 37×37 mm S/W A4-Duplex-Spielkarten (35 Karten pro Blatt)',
+    },
+  });
+
+  const chunks = [];
+  doc.on('data', (c) => chunks.push(c));
+  const done = new Promise((resolve, reject) => {
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+  });
+
+  const totalSheets = Math.ceil(cards.length / miniPerPage);
+
+  for (let sheet = 0; sheet < totalSheets; sheet++) {
+    const slice = cards.slice(sheet * miniPerPage, (sheet + 1) * miniPerPage);
+
+    // ODD PAGE: Front (QR Codes — IDENTICAL IDs WH-001..WH-315!)
+    doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
+    doc
+      .font('Helvetica')
+      .fontSize(6.4)
+      .fillColor('#555555')
+      .text(
+        `Worship Hitster (S/W Mini 37×37 mm)  •  ${deckTitle}  •  Blatt ${sheet + 1}/${totalSheets}  •  Vorderseite (QR)`,
+        miniMarginX,
+        7.2 * MM,
+        { width: miniGridW, align: 'center' }
+      );
+    doc
+      .font('Helvetica')
+      .fontSize(5.8)
+      .fillColor('#666666')
+      .text(
+        'Druckeinstellung: 100 % Skalierung (Tatsächliche Größe)  •  Beidseitig über LANGE KANTE wenden  •  35 Karten/Blatt',
+        miniMarginX,
+        PAGE_H - 10.5 * MM,
+        { width: miniGridW, align: 'center' }
+      );
+    drawGridCropMarks(doc, miniMarginX, miniMarginY, miniCols, miniRows, miniCard);
+
+    for (let i = 0; i < slice.length; i++) {
+      const col = i % miniCols;
+      const row = Math.floor(i / miniCols);
+      drawBwMiniFrontCard(doc, slice[i], miniMarginX + col * miniCard, miniMarginY + row * miniCard, miniCard);
+    }
+
+    // EVEN PAGE: Back (Mirrored horizontally: col -> 4 - col for Long-Edge Duplex!)
+    doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
+    doc
+      .font('Helvetica')
+      .fontSize(6.4)
+      .fillColor('#555555')
+      .text(
+        `Worship Hitster (S/W Mini 37×37 mm)  •  ${deckTitle}  •  Blatt ${sheet + 1}/${totalSheets}  •  Rückseite (Lösung)`,
+        miniMarginX,
+        7.2 * MM,
+        { width: miniGridW, align: 'center' }
+      );
+    doc
+      .font('Helvetica')
+      .fontSize(5.8)
+      .fillColor('#666666')
+      .text(
+        'Gespiegelte Lösungsseite (Duplex: Lange Kante wenden)  •  35 Karten/Blatt  •  Ultra-Spar-Edition',
+        miniMarginX,
+        PAGE_H - 10.5 * MM,
+        { width: miniGridW, align: 'center' }
+      );
+    drawGridCropMarks(doc, miniMarginX, miniMarginY, miniCols, miniRows, miniCard);
+
+    for (let i = 0; i < slice.length; i++) {
+      const col = i % miniCols;
+      const row = Math.floor(i / miniCols);
+      const mirroredCol = miniCols - 1 - col;
+      drawBwMiniBackCard(doc, slice[i], miniMarginX + mirroredCol * miniCard, miniMarginY + row * miniCard, miniCard);
+    }
+  }
+
+  doc.end();
+  const buf = await done;
+  await fs.writeFile(outPath, buf);
+  console.log(`  [PDF MINI] ${filename} — ${cards.length} Karten, ${totalSheets * 2} Seiten (${(buf.length / 1024).toFixed(0)} KB)`);
+}
+
 async function main() {
   await fs.mkdir(PRINT_DIR, { recursive: true });
   const raw = await fs.readFile(SONGS_PATH, 'utf8');
   const songs = JSON.parse(raw);
 
-  console.log(`Generating print-ready PDFs (Color 65×65 mm & B/W Compact 48×48 mm) from ${songs.length} verified songs...`);
+  console.log(`Generating print-ready PDFs (Color 65 mm, B/W Kompakt 48 mm & B/W Mini 37 mm) from ${songs.length} verified songs...`);
 
   const starter = songs.filter((s) => s.starterDeck);
   const deSongs = songs.filter((s) => s.language === 'de');
@@ -1049,7 +1300,13 @@ async function main() {
   await generateBwCompactDeckPdf('Worship-Hitster-SW-Kompakt-Englisch-A4-Duplex.pdf', `Englisch (${enSongs.length} Karten)`, enSongs);
   await generateBwRulesAndTokensPdf(songs.length);
 
-  console.log('\nAll 10 PDFs generated in ./print/');
+  // Ultra-saving 37×37 mm Black & White Mini Editions (35 cards/sheet, IDENTICAL QR codes!)
+  await generateBwMiniDeckPdf('Worship-Hitster-SW-Mini-Starter-120-A4-Duplex.pdf', 'Starter-Deck (120 Karten)', starter);
+  await generateBwMiniDeckPdf('Worship-Hitster-SW-Mini-Komplett-A4-Duplex.pdf', `Komplett-Deck (${songs.length} Karten)`, songs);
+  await generateBwMiniDeckPdf('Worship-Hitster-SW-Mini-Deutsch-A4-Duplex.pdf', `Deutsch (${deSongs.length} Karten)`, deSongs);
+  await generateBwMiniDeckPdf('Worship-Hitster-SW-Mini-Englisch-A4-Duplex.pdf', `Englisch (${enSongs.length} Karten)`, enSongs);
+
+  console.log('\nAll 14 PDFs generated in ./print/');
 
   // Sync generated PDFs into public/print/ so the hosted website offers direct PDF downloads
   const publicPrintDir = path.join(ROOT, 'public', 'print');
@@ -1060,7 +1317,7 @@ async function main() {
       await fs.copyFile(path.join(PRINT_DIR, f), path.join(publicPrintDir, f));
     }
   }
-  console.log('Synced 10 PDFs to ./public/print/ for direct website downloads.');
+  console.log('Synced 14 PDFs to ./public/print/ for direct website downloads.');
 }
 
 main().catch((err) => {
