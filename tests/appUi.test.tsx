@@ -80,4 +80,47 @@ describe('Worship Hitster UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /Nächster Zug/i }));
     expect(screen.getByText(/Team 2 ist am Zug/i)).toBeInTheDocument();
   });
+
+  it('lets players report a wrong song and stores it in local feedback queue', () => {
+    render(<App />);
+    const input = screen.getByPlaceholderText(/Karten-Nr/i);
+    fireEvent.change(input, { target: { value: 'WH-001' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Laden' }));
+    fireEvent.click(screen.getByRole('button', { name: /Karte umdrehen & auflösen/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Fehler melden/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Falsches Erscheinungsjahr' }));
+    fireEvent.change(screen.getByPlaceholderText(/Originalaufnahme/i), {
+      target: { value: 'Test-Hinweis' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Für später merken/i }));
+
+    const stored = JSON.parse(localStorage.getItem('wh_feedback_queue_v1') || '[]');
+    expect(stored).toHaveLength(1);
+    expect(stored[0].kind).toBe('report');
+    expect(stored[0].songId).toBe('WH-001');
+    expect(stored[0].reason).toBe('wrong_year');
+  });
+
+  it('lets players suggest a new song and view the batched GitHub issue link', () => {
+    render(<App />);
+    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    fireEvent.click(within(nav).getByRole('button', { name: 'Lieder' }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Lied vorschlagen/i }));
+    fireEvent.change(screen.getByPlaceholderText(/Goodness of God/i), {
+      target: { value: 'Neues Lied' },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/Bethel Music/i), {
+      target: { value: 'Gemeinde Band' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Für später merken/i }));
+
+    // Open Sammelliste button now visible in catalog header
+    fireEvent.click(screen.getByRole('button', { name: /Sammelliste \(1\)/i }));
+    const ghLink = screen.getByRole('link', { name: /Gesammelt auf GitHub/i });
+    expect(ghLink.getAttribute('href')).toContain('github.com/tim8800/Hitster-Worship/issues/new');
+    expect(ghLink.getAttribute('href')).toContain('Neues+Lied');
+  });
 });

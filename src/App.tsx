@@ -1,13 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Disc3, Moon, PlayCircle, Printer, Settings, Sun, Trophy } from 'lucide-react';
 import baseSongsRaw from './data/songs.json';
-import type { AppSettings, AppTab, PlayerTeam, ThemeMode, WorshipSong } from './types';
+import type {
+  AppSettings,
+  AppTab,
+  FeedbackItem,
+  FeedbackModalState,
+  PlayerTeam,
+  ThemeMode,
+  WorshipSong,
+} from './types';
 import {
   loadCustomSongs,
+  loadFeedbackQueue,
   loadPlayedIds,
   loadSettings,
   loadTeams,
   saveCustomSongs,
+  saveFeedbackQueue,
   savePlayedIds,
   saveSettings,
   saveTeams,
@@ -18,6 +28,7 @@ import { GameScoreView } from './components/GameScoreView';
 import { CatalogView } from './components/CatalogView';
 import { PrintStudioView } from './components/PrintStudioView';
 import { SettingsView } from './components/SettingsView';
+import { FeedbackModal } from './components/FeedbackModal';
 
 const BASE_SONGS = baseSongsRaw as WorshipSong[];
 
@@ -35,6 +46,8 @@ export function App() {
   const [customSongs, setCustomSongs] = useState<WorshipSong[]>(() => loadCustomSongs());
   const [playedIds, setPlayedIds] = useState<string[]>(() => loadPlayedIds());
   const [teams, setTeams] = useState<PlayerTeam[]>(() => loadTeams());
+  const [feedbackQueue, setFeedbackQueue] = useState<FeedbackItem[]>(() => loadFeedbackQueue());
+  const [feedbackModal, setFeedbackModal] = useState<FeedbackModalState>(null);
   const [currentSong, setCurrentSong] = useState<WorshipSong | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('dark');
@@ -44,6 +57,10 @@ export function App() {
   useEffect(() => {
     saveSettings(settings);
   }, [settings]);
+
+  useEffect(() => {
+    saveFeedbackQueue(feedbackQueue);
+  }, [feedbackQueue]);
 
   // Apply light / dark / system theme dynamically & update theme-color meta tag
   useEffect(() => {
@@ -185,6 +202,7 @@ export function App() {
             onResetSession={handleResetSession}
             settings={settings}
             onOpenSettings={() => setTab('settings')}
+            onReportSong={(song) => setFeedbackModal({ mode: 'report', song })}
           />
         )}
 
@@ -195,6 +213,7 @@ export function App() {
             songs={allSongs}
             settings={settings}
             onOpenSettings={() => setTab('settings')}
+            onReportSong={(song) => setFeedbackModal({ mode: 'report', song })}
           />
         )}
 
@@ -204,13 +223,40 @@ export function App() {
             onPlaySong={handleSelectSong}
             onAddCustomSong={handleAddCustomSong}
             onDeleteCustomSong={handleDeleteCustomSong}
+            onReportSong={(song) => setFeedbackModal({ mode: 'report', song })}
+            onSuggestSong={() => setFeedbackModal({ mode: 'suggest' })}
+            feedbackCount={feedbackQueue.length}
+            onOpenFeedbackQueue={() => setFeedbackModal({ mode: 'queue' })}
           />
         )}
 
         {tab === 'print' && <PrintStudioView songs={allSongs} />}
 
-        {tab === 'settings' && <SettingsView settings={settings} onChange={setSettings} />}
+        {tab === 'settings' && (
+          <SettingsView
+            settings={settings}
+            onChange={setSettings}
+            feedbackCount={feedbackQueue.length}
+            onSuggestSong={() => setFeedbackModal({ mode: 'suggest' })}
+            onOpenFeedbackQueue={() => setFeedbackModal({ mode: 'queue' })}
+          />
+        )}
       </main>
+
+      {feedbackModal && (
+        <FeedbackModal
+          modal={feedbackModal}
+          queue={feedbackQueue}
+          onClose={() => setFeedbackModal(null)}
+          onAddItem={(item) => setFeedbackQueue((prev) => [item, ...prev])}
+          onRemoveItem={(id) => setFeedbackQueue((prev) => prev.filter((i) => i.id !== id))}
+          onClearQueue={() => {
+            setFeedbackQueue([]);
+            setToast('Sammelliste geleert.');
+          }}
+          onNotify={(msg) => setToast(msg)}
+        />
+      )}
 
       <nav className="mobile-nav no-print" aria-label="Mobile Navigation">
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => (

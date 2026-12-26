@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Disc3, Play, Plus, Search, Trash2, X } from 'lucide-react';
+import { Disc3, Flag, Lightbulb, ListChecks, Play, Plus, Search, Trash2, X } from 'lucide-react';
 import {
   ERA_BY_ID,
   ERA_LIST,
@@ -14,6 +14,10 @@ interface CatalogViewProps {
   onPlaySong: (song: WorshipSong) => void;
   onAddCustomSong: (song: WorshipSong) => void;
   onDeleteCustomSong: (id: string) => void;
+  onReportSong: (song: WorshipSong) => void;
+  onSuggestSong: () => void;
+  feedbackCount: number;
+  onOpenFeedbackQueue: () => void;
 }
 
 interface ItunesResult {
@@ -31,6 +35,10 @@ export function CatalogView({
   onPlaySong,
   onAddCustomSong,
   onDeleteCustomSong,
+  onReportSong,
+  onSuggestSong,
+  feedbackCount,
+  onOpenFeedbackQueue,
 }: CatalogViewProps) {
   const [query, setQuery] = useState('');
   const [lang, setLang] = useState<'all' | SongLanguage>('all');
@@ -134,10 +142,22 @@ export function CatalogView({
               {stats.de} Deutsch · {stats.en} Englisch · 1529–2025
             </p>
           </div>
-          <button className="btn btn-primary btn-sm" onClick={() => setShowAdd(!showAdd)}>
-            {showAdd ? <X size={15} /> : <Plus size={15} />}
-            <span>{showAdd ? 'Schließen' : 'Eigenes Lied'}</span>
-          </button>
+          <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
+            {feedbackCount > 0 && (
+              <button className="btn btn-gold-outline btn-sm" onClick={onOpenFeedbackQueue}>
+                <ListChecks size={15} />
+                <span>Sammelliste ({feedbackCount})</span>
+              </button>
+            )}
+            <button className="btn btn-secondary btn-sm" onClick={onSuggestSong}>
+              <Lightbulb size={15} />
+              <span>Lied vorschlagen</span>
+            </button>
+            <button className="btn btn-primary btn-sm" onClick={() => setShowAdd(!showAdd)}>
+              {showAdd ? <X size={15} /> : <Plus size={15} />}
+              <span>{showAdd ? 'Schließen' : 'Eigenes Lied'}</span>
+            </button>
+          </div>
         </div>
 
         <div className="era-bars">
@@ -284,6 +304,14 @@ export function CatalogView({
                   aria-label={`${song.title} abspielen`}
                 >
                   <Play size={16} />
+                </button>
+                <button
+                  className="icon-btn"
+                  onClick={() => onReportSong(song)}
+                  title="Fehler melden"
+                  aria-label={`Fehler bei ${song.title} melden`}
+                >
+                  <Flag size={14} />
                 </button>
                 {song.isCustom && (
                   <button

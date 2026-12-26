@@ -50,6 +50,7 @@ interface DigitalGameViewProps {
   songs: WorshipSong[];
   settings: AppSettings;
   onOpenSettings: () => void;
+  onReportSong: (song: WorshipSong) => void;
 }
 
 const PLAYER_COLORS = ['#f0b429', '#3b82f6', '#10b981', '#ec4899', '#8b5cf6', '#f97316'];
@@ -67,7 +68,7 @@ function formatTime(sec: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-export function DigitalGameView({ songs, settings, onOpenSettings }: DigitalGameViewProps) {
+export function DigitalGameView({ songs, settings, onOpenSettings, onReportSong }: DigitalGameViewProps) {
   const songById = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs]);
 
   // Lobby setup state (only used when game is null or phase === 'setup')
@@ -909,6 +910,15 @@ export function DigitalGameView({ songs, settings, onOpenSettings }: DigitalGame
                     : 'Nächster Zug'}
                 </span>
                 <ArrowRight size={18} />
+              </button>
+
+              <button
+                type="button"
+                className="report-link-btn"
+                onClick={() => onReportSong(currentSong)}
+              >
+                <Flag size={13} />
+                <span>Fehler bei diesem Lied melden</span>
               </button>
             </div>
           </div>

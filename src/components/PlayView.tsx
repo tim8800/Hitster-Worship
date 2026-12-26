@@ -5,6 +5,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  Flag,
   Hash,
   Music2,
   Pause,
@@ -31,6 +32,7 @@ interface PlayViewProps {
   onResetSession: () => void;
   settings: AppSettings;
   onOpenSettings: () => void;
+  onReportSong: (song: WorshipSong) => void;
 }
 
 function formatTime(sec: number): string {
@@ -46,6 +48,7 @@ export function PlayView({
   onResetSession,
   settings,
   onOpenSettings,
+  onReportSong,
 }: PlayViewProps) {
   const [scannerOpen, setScannerOpen] = useState(false);
   const [manualInput, setManualInput] = useState('');
@@ -513,6 +516,15 @@ export function PlayView({
                       <span>Nächste ziehen</span>
                     </button>
                   </div>
+
+                  <button
+                    type="button"
+                    className="report-link-btn"
+                    onClick={() => onReportSong(currentSong)}
+                  >
+                    <Flag size={13} />
+                    <span>Fehler melden</span>
+                  </button>
                 </div>
               </div>
             </div>

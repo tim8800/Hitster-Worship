@@ -1,0 +1,28 @@
+name: Fehler bei einem Lied melden
+description: Melde eine falsche Aufnahme, ein falsches Jahr, kaputtes Audio oder einen Tippfehler.
+labels: ["fehler-melden"]
+body:
+  - type: input
+    id: card_id
+    attributes:
+      label: Karten-ID (z. B. WH-105)
+      placeholder: WH-001
+    validations:
+      required: true
+  - type: dropdown
+    id: reason
+    attributes:
+      label: Grund
+      options:
+        - Falsche Aufnahme / Cover
+        - Falsches Erscheinungsjahr
+        - Audio spielt nicht / kaputt
+        - Falsche Sprache
+        - Tippfehler / Sonstiges
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Hinweis / Korrekturvorschlag
+      placeholder: Was sollte geändert werden? (z. B. Link zur Originalaufnahme oder Quelle für das Jahr)

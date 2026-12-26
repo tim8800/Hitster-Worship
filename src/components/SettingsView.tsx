@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Copy, LogOut, Monitor, Moon, RefreshCw, Settings, Smartphone, Sun, Volume2 } from 'lucide-react';
+import { CheckCircle2, Copy, Lightbulb, ListChecks, LogOut, Monitor, Moon, RefreshCw, Settings, Smartphone, Sun, Volume2 } from 'lucide-react';
 import type { AppSettings, AudioProviderMode, ThemeMode } from '../types';
 import {
   disconnectSpotify,
@@ -18,9 +18,18 @@ import { authorizeAppleMusic } from '../services/appleMusic';
 interface SettingsViewProps {
   settings: AppSettings;
   onChange: (next: AppSettings) => void;
+  feedbackCount: number;
+  onSuggestSong: () => void;
+  onOpenFeedbackQueue: () => void;
 }
 
-export function SettingsView({ settings, onChange }: SettingsViewProps) {
+export function SettingsView({
+  settings,
+  onChange,
+  feedbackCount,
+  onSuggestSong,
+  onOpenFeedbackQueue,
+}: SettingsViewProps) {
   const [spotifyDevices, setSpotifyDevices] = useState<SpotifyDevice[]>([]);
   const [activeDeviceId, setActiveDeviceId] = useState(loadActiveSpotifyDevice());
   const [spotifyStatus, setSpotifyStatus] = useState<string | null>(null);
@@ -282,6 +291,26 @@ export function SettingsView({ settings, onChange }: SettingsViewProps) {
         </button>
 
         {appleStatus && <div className="inline-alert info">{appleStatus}</div>}
+      </section>
+
+      {/* Feedback & Song Suggestions (spam-free!) */}
+      <section className="glass-panel section-card">
+        <h3><Lightbulb size={18} /> Liedvorschläge &amp; Fehler melden</h3>
+        <p className="muted-sm">
+          Ohne E-Mail-Postfach &amp; spam-frei: Fehler bei einzelnen Liedern und neue Song-Wünsche
+          werden lokal gesammelt und können gebündelt in <strong>einem GitHub-Issue</strong> eingereicht
+          oder als kurzer Text geteilt werden.
+        </p>
+        <div className="btn-row" style={{ marginTop: 12 }}>
+          <button className="btn btn-primary btn-sm" onClick={onSuggestSong}>
+            <Lightbulb size={15} />
+            <span>Lied vorschlagen</span>
+          </button>
+          <button className="btn btn-secondary btn-sm" onClick={onOpenFeedbackQueue}>
+            <ListChecks size={15} />
+            <span>Sammelliste öffnen ({feedbackCount})</span>
+          </button>
+        </div>
       </section>
 
       {/* PWA Install Tip */}

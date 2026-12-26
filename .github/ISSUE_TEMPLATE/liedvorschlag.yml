@@ -1,0 +1,37 @@
+name: Liedvorschlag einreichen
+description: Schlage ein neues deutsches oder englisches Worship-Lied für künftige Erweiterungen vor.
+labels: ["liedvorschlag"]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Liedtitel
+      placeholder: z. B. Goodness of God
+    validations:
+      required: true
+  - type: input
+    id: artist
+    attributes:
+      label: Interpret / Komponist
+      placeholder: z. B. Bethel Music
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Sprache
+      options:
+        - DE (Deutsch)
+        - EN (Englisch)
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: Original-Erscheinungsjahr (optional)
+      placeholder: z. B. 2019
+  - type: textarea
+    id: notes
+    attributes:
+      label: Link oder Anmerkung (optional)
+      placeholder: Optionaler Apple-Music-/Spotify-Link oder Hinweis zur Originalversion

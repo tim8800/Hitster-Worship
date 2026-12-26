@@ -118,3 +118,53 @@ export interface DigitalGameState {
   turnCount: number;
   lastEventMessage: string | null;
 }
+
+export type ReportReason =
+  | 'wrong_recording'
+  | 'wrong_year'
+  | 'audio_broken'
+  | 'wrong_language'
+  | 'typo_other';
+
+export const REPORT_REASONS: { id: ReportReason; label: string }[] = [
+  { id: 'wrong_recording', label: 'Falsche Aufnahme / Cover' },
+  { id: 'wrong_year', label: 'Falsches Erscheinungsjahr' },
+  { id: 'audio_broken', label: 'Audio spielt nicht / kaputt' },
+  { id: 'wrong_language', label: 'Falsche Sprache' },
+  { id: 'typo_other', label: 'Tippfehler / Sonstiges' },
+];
+
+export interface SongReportFeedback {
+  id: string;
+  kind: 'report';
+  createdAt: string;
+  songId: string;
+  cardNumber: number;
+  songTitle: string;
+  songArtist: string;
+  songYear: number;
+  recordingArtist?: string;
+  reason: ReportReason;
+  note: string;
+}
+
+export interface SongSuggestionFeedback {
+  id: string;
+  kind: 'suggestion';
+  createdAt: string;
+  title: string;
+  artist: string;
+  year?: number;
+  language: SongLanguage;
+  appleMusicId?: number;
+  appleMusicUrl?: string;
+  note: string;
+}
+
+export type FeedbackItem = SongReportFeedback | SongSuggestionFeedback;
+
+export type FeedbackModalState =
+  | { mode: 'report'; song: WorshipSong }
+  | { mode: 'suggest' }
+  | { mode: 'queue' }
+  | null;

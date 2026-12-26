@@ -9,6 +9,7 @@ interface GameScoreViewProps {
   songs: WorshipSong[];
   settings: AppSettings;
   onOpenSettings: () => void;
+  onReportSong: (song: WorshipSong) => void;
 }
 
 const TEAM_COLORS = ['#f0b429', '#3b82f6', '#10b981', '#ec4899', '#8b5cf6', '#f97316', '#14b8a6', '#ef4444'];
@@ -19,6 +20,7 @@ export function GameScoreView({
   songs,
   settings,
   onOpenSettings,
+  onReportSong,
 }: GameScoreViewProps) {
   const [subMode, setSubMode] = useState<'digital' | 'tabletop'>('digital');
   const [newName, setNewName] = useState('');
@@ -83,6 +85,7 @@ export function GameScoreView({
           songs={songs}
           settings={settings}
           onOpenSettings={onOpenSettings}
+          onReportSong={onReportSong}
         />
       ) : (
         <>
