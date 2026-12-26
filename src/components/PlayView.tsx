@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Camera,
   CheckCircle2,
+  ChevronDown,
   ExternalLink,
   Eye,
   EyeOff,
@@ -14,6 +15,7 @@ import {
   RotateCcw,
   Shuffle,
   SkipForward,
+  SlidersHorizontal,
   Sparkles,
   Volume2,
 } from 'lucide-react';
@@ -57,6 +59,7 @@ export function PlayView({
   const [langFilter, setLangFilter] = useState<'all' | SongLanguage>('all');
   const [eraFilter, setEraFilter] = useState<'all' | SongEra>('all');
   const [deckFilter, setDeckFilter] = useState<'all' | 'starter'>('all');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [preview, setPreview] = useState<PreviewState>({
     isPlaying: false,
     isLoading: false,
@@ -245,59 +248,84 @@ export function PlayView({
           </button>
         </form>
 
-        {/* Quick filters for digital draw */}
-        <div className="filter-pills">
-          <button
-            className={`pill ${langFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setLangFilter('all')}
-          >
-            DE + EN
-          </button>
-          <button
-            className={`pill ${langFilter === 'de' ? 'active' : ''}`}
-            onClick={() => setLangFilter('de')}
-          >
-            Deutsch
-          </button>
-          <button
-            className={`pill ${langFilter === 'en' ? 'active' : ''}`}
-            onClick={() => setLangFilter('en')}
-          >
-            Englisch
-          </button>
-          <span className="pill-sep" />
-          <button
-            className={`pill ${deckFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setDeckFilter('all')}
-          >
-            Alle ({songs.length})
-          </button>
-          <button
-            className={`pill ${deckFilter === 'starter' ? 'active' : ''}`}
-            onClick={() => setDeckFilter('starter')}
-          >
-            Starter (120)
-          </button>
-        </div>
+        {/* Collapsible filter bar for cleaner mobile start screen */}
+        <button
+          type="button"
+          className={`filter-accordion-btn ${filtersOpen ? 'open' : ''}`}
+          aria-expanded={filtersOpen}
+          onClick={() => setFiltersOpen((o) => !o)}
+        >
+          <span className="fab-left">
+            <SlidersHorizontal size={15} />
+            <span>
+              Filter ·{' '}
+              <strong>
+                {langFilter === 'all' ? 'DE + EN' : langFilter === 'de' ? 'Deutsch' : 'Englisch'}
+                {deckFilter === 'starter' ? ' · Starter' : ''}
+                {eraFilter !== 'all' ? ` · ${ERA_BY_ID[eraFilter].label}` : ''}
+              </strong>{' '}
+              <span className="muted-xs">({filteredPool.length} Songs)</span>
+            </span>
+          </span>
+          <ChevronDown size={16} className={`fab-chevron ${filtersOpen ? 'rotated' : ''}`} />
+        </button>
 
-        <div className="filter-pills era-pills">
-          <button
-            className={`pill ${eraFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setEraFilter('all')}
-          >
-            Alle Epochen
-          </button>
-          {ERA_LIST.map((era) => (
-            <button
-              key={era.id}
-              className={`pill ${eraFilter === era.id ? 'active' : ''}`}
-              style={eraFilter === era.id ? { borderColor: era.color, color: '#fff', background: era.color } : undefined}
-              onClick={() => setEraFilter(era.id)}
-            >
-              {era.label}
-            </button>
-          ))}
-        </div>
+        {filtersOpen && (
+          <div className="filter-drawer">
+            <div className="filter-pills">
+              <button
+                className={`pill ${langFilter === 'all' ? 'active' : ''}`}
+                onClick={() => setLangFilter('all')}
+              >
+                DE + EN
+              </button>
+              <button
+                className={`pill ${langFilter === 'de' ? 'active' : ''}`}
+                onClick={() => setLangFilter('de')}
+              >
+                Deutsch
+              </button>
+              <button
+                className={`pill ${langFilter === 'en' ? 'active' : ''}`}
+                onClick={() => setLangFilter('en')}
+              >
+                Englisch
+              </button>
+              <span className="pill-sep" />
+              <button
+                className={`pill ${deckFilter === 'all' ? 'active' : ''}`}
+                onClick={() => setDeckFilter('all')}
+              >
+                Alle ({songs.length})
+              </button>
+              <button
+                className={`pill ${deckFilter === 'starter' ? 'active' : ''}`}
+                onClick={() => setDeckFilter('starter')}
+              >
+                Starter (120)
+              </button>
+            </div>
+
+            <div className="filter-pills era-pills">
+              <button
+                className={`pill ${eraFilter === 'all' ? 'active' : ''}`}
+                onClick={() => setEraFilter('all')}
+              >
+                Alle Epochen
+              </button>
+              {ERA_LIST.map((era) => (
+                <button
+                  key={era.id}
+                  className={`pill ${eraFilter === era.id ? 'active' : ''}`}
+                  style={eraFilter === era.id ? { borderColor: era.color, color: '#fff', background: era.color } : undefined}
+                  onClick={() => setEraFilter(era.id)}
+                >
+                  {era.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {lookupError && <div className="inline-alert error">{lookupError}</div>}
       </section>

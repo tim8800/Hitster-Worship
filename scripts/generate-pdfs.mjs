@@ -525,6 +525,24 @@ async function generateRulesAndTokensPdf(totalSongs) {
       { width: w - 10 * MM, lineGap: 2.3 }
     );
 
+  // Subtle Tim Sound credit footer on rules page (never touches cards/QR codes!)
+  try {
+    const logoPath = path.join(ROOT, 'public', 'tim-sound-logo.png');
+    await fs.access(logoPath);
+    const footY = PAGE_H - 18.5 * MM;
+    doc
+      .font('Helvetica')
+      .fontSize(7.6)
+      .fillColor('#6b7280')
+      .text('Erstellt für die Jugendarbeit von', m, footY + 3.2 * MM, {
+        width: w - 30 * MM,
+        align: 'right',
+      });
+    doc.image(logoPath, PAGE_W - m - 27 * MM, footY - 0.5 * MM, { width: 27 * MM });
+  } catch {
+    // logo optional
+  }
+
   // PAGE 2: 24 Ausschneidbare Worship-Tokens (Ø 36 mm)
   doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
   doc
@@ -968,6 +986,24 @@ async function generateBwRulesAndTokensPdf(totalSongs) {
       y + 4.5 * MM,
       { width: w - 10 * MM, lineGap: 2.5 }
     );
+
+  // Subtle Tim Sound credit footer on S/W rules page
+  try {
+    const logoPath = path.join(ROOT, 'public', 'tim-sound-logo.png');
+    await fs.access(logoPath);
+    const footY = PAGE_H - 18.5 * MM;
+    doc
+      .font('Helvetica')
+      .fontSize(7.6)
+      .fillColor('#444444')
+      .text('Erstellt für die Jugendarbeit von', m, footY + 3.2 * MM, {
+        width: w - 30 * MM,
+        align: 'right',
+      });
+    doc.image(logoPath, PAGE_W - m - 27 * MM, footY - 0.5 * MM, { width: 27 * MM });
+  } catch {
+    // logo optional
+  }
 
   // PAGE 2: 24 Toner-saving Outline Tokens (Ø 36 mm)
   doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });

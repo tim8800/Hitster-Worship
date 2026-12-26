@@ -45,6 +45,7 @@ import {
   evaluateTurnResolution,
   insertSortedByYear,
 } from '../services/gameEngine';
+import { SparkleBurst } from './SparkleBurst';
 
 interface DigitalGameViewProps {
   songs: WorshipSong[];
@@ -557,7 +558,8 @@ export function DigitalGameView({ songs, settings, onOpenSettings, onReportSong 
     const ranked = [...game.players].sort((a, b) => b.timelineIds.length - a.timelineIds.length || b.tokens - a.tokens);
 
     return (
-      <section className="glass-panel section-card gameover-card">
+      <section className="glass-panel section-card gameover-card" style={{ position: 'relative', overflow: 'hidden' }}>
+        {winner && <SparkleBurst triggerKey={`win-${game.turnCount}`} intensity="victory" />}
         <div className="empty-icon trophy-glow">
           <Trophy size={36} />
         </div>
@@ -830,6 +832,9 @@ export function DigitalGameView({ songs, settings, onOpenSettings, onReportSong 
 
         {game.phase === 'resolved' && currentSong && game.resolution && currentEra && activePlayer && (
           <div className="resolved-card">
+            {game.resolution.placedCorrectly && (
+              <SparkleBurst triggerKey={`ok-${game.turnCount}-${currentSong.id}`} />
+            )}
             {currentSong.artworkUrl && (
               <div
                 className="resolved-backdrop"

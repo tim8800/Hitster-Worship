@@ -108,7 +108,8 @@ describe('Worship Hitster UI', () => {
     const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     fireEvent.click(within(nav).getByRole('button', { name: 'Lieder' }));
 
-    fireEvent.click(screen.getByRole('button', { name: /Lied vorschlagen/i }));
+    const main = screen.getByRole('main');
+    fireEvent.click(within(main).getByRole('button', { name: /Lied vorschlagen/i }));
     fireEvent.change(screen.getByPlaceholderText(/Goodness of God/i), {
       target: { value: 'Neues Lied' },
     });
@@ -118,9 +119,22 @@ describe('Worship Hitster UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /Für später merken/i }));
 
     // Open Sammelliste button now visible in catalog header
-    fireEvent.click(screen.getByRole('button', { name: /Sammelliste \(1\)/i }));
+    fireEvent.click(within(main).getByRole('button', { name: /Sammelliste \(1\)/i }));
     const ghLink = screen.getByRole('link', { name: /Gesammelt auf GitHub/i });
     expect(ghLink.getAttribute('href')).toContain('github.com/tim8800/Hitster-Worship/issues/new');
     expect(ghLink.getAttribute('href')).toContain('Neues+Lied');
+  });
+
+  it('shows Tim Sound logo in footer and expands collapsible play filters', () => {
+    render(<App />);
+    const logo = screen.getByAltText('Tim Sound');
+    expect(logo).toBeInTheDocument();
+    expect(logo.getAttribute('src')).toBe('./tim-sound-logo.png');
+    expect(screen.getByText(/Nicht-kommerzielles Jugendarbeit-Projekt/i)).toBeInTheDocument();
+
+    // Filters collapsed by default on start screen
+    expect(screen.queryByRole('button', { name: 'Alle Epochen' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Filter ·/i }));
+    expect(screen.getByRole('button', { name: 'Alle Epochen' })).toBeInTheDocument();
   });
 });

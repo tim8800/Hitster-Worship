@@ -193,55 +193,92 @@ export function App() {
       <main className="app-main">
         {toast && <div className="toast no-print">{toast}</div>}
 
-        {tab === 'play' && (
-          <PlayView
-            songs={allSongs}
-            currentSong={currentSong}
-            onSelectSong={handleSelectSong}
-            playedIds={playedIds}
-            onResetSession={handleResetSession}
-            settings={settings}
-            onOpenSettings={() => setTab('settings')}
-            onReportSong={(song) => setFeedbackModal({ mode: 'report', song })}
-          />
-        )}
+        <div key={tab} className="tab-panel-anim">
+          {tab === 'play' && (
+            <PlayView
+              songs={allSongs}
+              currentSong={currentSong}
+              onSelectSong={handleSelectSong}
+              playedIds={playedIds}
+              onResetSession={handleResetSession}
+              settings={settings}
+              onOpenSettings={() => setTab('settings')}
+              onReportSong={(song) => setFeedbackModal({ mode: 'report', song })}
+            />
+          )}
 
-        {tab === 'score' && (
-          <GameScoreView
-            teams={teams}
-            onChangeTeams={setTeams}
-            songs={allSongs}
-            settings={settings}
-            onOpenSettings={() => setTab('settings')}
-            onReportSong={(song) => setFeedbackModal({ mode: 'report', song })}
-          />
-        )}
+          {tab === 'score' && (
+            <GameScoreView
+              teams={teams}
+              onChangeTeams={setTeams}
+              songs={allSongs}
+              settings={settings}
+              onOpenSettings={() => setTab('settings')}
+              onReportSong={(song) => setFeedbackModal({ mode: 'report', song })}
+            />
+          )}
 
-        {tab === 'catalog' && (
-          <CatalogView
-            songs={allSongs}
-            onPlaySong={handleSelectSong}
-            onAddCustomSong={handleAddCustomSong}
-            onDeleteCustomSong={handleDeleteCustomSong}
-            onReportSong={(song) => setFeedbackModal({ mode: 'report', song })}
-            onSuggestSong={() => setFeedbackModal({ mode: 'suggest' })}
-            feedbackCount={feedbackQueue.length}
-            onOpenFeedbackQueue={() => setFeedbackModal({ mode: 'queue' })}
-          />
-        )}
+          {tab === 'catalog' && (
+            <CatalogView
+              songs={allSongs}
+              onPlaySong={handleSelectSong}
+              onAddCustomSong={handleAddCustomSong}
+              onDeleteCustomSong={handleDeleteCustomSong}
+              onReportSong={(song) => setFeedbackModal({ mode: 'report', song })}
+              onSuggestSong={() => setFeedbackModal({ mode: 'suggest' })}
+              feedbackCount={feedbackQueue.length}
+              onOpenFeedbackQueue={() => setFeedbackModal({ mode: 'queue' })}
+            />
+          )}
 
-        {tab === 'print' && <PrintStudioView songs={allSongs} />}
+          {tab === 'print' && <PrintStudioView songs={allSongs} />}
 
-        {tab === 'settings' && (
-          <SettingsView
-            settings={settings}
-            onChange={setSettings}
-            feedbackCount={feedbackQueue.length}
-            onSuggestSong={() => setFeedbackModal({ mode: 'suggest' })}
-            onOpenFeedbackQueue={() => setFeedbackModal({ mode: 'queue' })}
-          />
-        )}
+          {tab === 'settings' && (
+            <SettingsView
+              settings={settings}
+              onChange={setSettings}
+              feedbackCount={feedbackQueue.length}
+              onSuggestSong={() => setFeedbackModal({ mode: 'suggest' })}
+              onOpenFeedbackQueue={() => setFeedbackModal({ mode: 'queue' })}
+            />
+          )}
+        </div>
       </main>
+
+      <footer className="app-footer no-print">
+        <div className="footer-brand">
+          <span>Erstellt für die Jugendarbeit von</span>
+          <img
+            src="./tim-sound-logo.png"
+            alt="Tim Sound"
+            className="tim-sound-logo"
+          />
+        </div>
+        <div className="footer-links">
+          <button
+            type="button"
+            className="footer-link-btn"
+            onClick={() => setFeedbackModal({ mode: 'suggest' })}
+          >
+            Lied vorschlagen
+          </button>
+          {feedbackQueue.length > 0 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                className="footer-link-btn"
+                onClick={() => setFeedbackModal({ mode: 'queue' })}
+              >
+                Sammelliste ({feedbackQueue.length})
+              </button>
+            </>
+          )}
+        </div>
+        <p className="footer-note">
+          Nicht-kommerzielles Jugendarbeit-Projekt · Hörproben via Apple Music &amp; Spotify · Alle QR-Codes dauerhaft kompatibel.
+        </p>
+      </footer>
 
       {feedbackModal && (
         <FeedbackModal
