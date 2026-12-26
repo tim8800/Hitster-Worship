@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Disc3, PlayCircle, Printer, Settings, Trophy } from 'lucide-react';
+import { Disc3, Moon, PlayCircle, Printer, Settings, Sun, Trophy } from 'lucide-react';
 import baseSongsRaw from './data/songs.json';
-import type { AppSettings, AppTab, PlayerTeam, WorshipSong } from './types';
+import type { AppSettings, AppTab, PlayerTeam, ThemeMode, WorshipSong } from './types';
 import {
   loadCustomSongs,
   loadPlayedIds,
@@ -37,12 +37,41 @@ export function App() {
   const [teams, setTeams] = useState<PlayerTeam[]>(() => loadTeams());
   const [currentSong, setCurrentSong] = useState<WorshipSong | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('dark');
 
   const allSongs = useMemo(() => [...BASE_SONGS, ...customSongs], [customSongs]);
 
   useEffect(() => {
     saveSettings(settings);
   }, [settings]);
+
+  // Apply light / dark / system theme dynamically & update theme-color meta tag
+  useEffect(() => {
+    const applyTheme = () => {
+      const mode: ThemeMode = settings.theme || 'system';
+      const prefersLight =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+      const next: 'light' | 'dark' =
+        mode === 'light' || mode === 'dark' ? mode : prefersLight ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      setResolvedTheme(next);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', next === 'light' ? '#f6f3eb' : '#080c17');
+    };
+
+    applyTheme();
+    if (settings.theme !== 'system' || typeof window.matchMedia !== 'function') return;
+
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    mq.addEventListener?.('change', applyTheme);
+    return () => mq.removeEventListener?.('change', applyTheme);
+  }, [settings.theme]);
+
+  const toggleQuickTheme = () => {
+    const next: ThemeMode = resolvedTheme === 'dark' ? 'light' : 'dark';
+    setSettings((prev) => ({ ...prev, theme: next }));
+  };
 
   useEffect(() => {
     saveCustomSongs(customSongs);
@@ -119,18 +148,29 @@ export function App() {
           </div>
         </div>
 
-        <nav className="desktop-nav" aria-label="Hauptnavigation">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              className={`nav-btn ${tab === id ? 'active' : ''}`}
-              onClick={() => setTab(id)}
-            >
-              <Icon size={17} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
+        <div className="header-actions">
+          <nav className="desktop-nav" aria-label="Hauptnavigation">
+            {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                className={`nav-btn ${tab === id ? 'active' : ''}`}
+                onClick={() => setTab(id)}
+              >
+                <Icon size={17} />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+
+          <button
+            className="theme-toggle-btn"
+            onClick={toggleQuickTheme}
+            aria-label={resolvedTheme === 'dark' ? 'Zum hellen Design wechseln' : 'Zum dunklen Design wechseln'}
+            title={resolvedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+          >
+            {resolvedTheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+        </div>
       </header>
 
       <main className="app-main">

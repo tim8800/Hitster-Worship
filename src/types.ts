@@ -24,6 +24,8 @@ export interface WorshipSong {
 
 export type AudioProviderMode = 'preview' | 'spotify' | 'apple';
 
+export type ThemeMode = 'system' | 'light' | 'dark';
+
 export interface AppSettings {
   audioMode: AudioProviderMode;
   loopPreview: boolean;
@@ -31,6 +33,7 @@ export interface AppSettings {
   spotifyClientId: string;
   appleDeveloperToken: string;
   spoilerFreeMode: boolean;
+  theme: ThemeMode;
 }
 
 export interface PlayerTeam {

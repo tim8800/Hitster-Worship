@@ -41,6 +41,10 @@ import { previewPlayer, type PreviewState } from '../services/audioPreview';
 import { isSpotifyConnected, pauseSpotifyConnect, playOnSpotifyConnect } from '../services/spotify';
 import { pauseAppleMusicKit, playWithAppleMusicKit } from '../services/appleMusic';
 import { loadDigitalGame, saveDigitalGame } from '../services/storage';
+import {
+  evaluateTurnResolution,
+  insertSortedByYear,
+} from '../services/gameEngine';
 
 interface DigitalGameViewProps {
   songs: WorshipSong[];
@@ -49,34 +53,6 @@ interface DigitalGameViewProps {
 }
 
 const PLAYER_COLORS = ['#f0b429', '#3b82f6', '#10b981', '#ec4899', '#8b5cf6', '#f97316'];
-
-function isSlotCorrect(year: number, sortedYears: number[], slotIndex: number): boolean {
-  const left = slotIndex > 0 ? sortedYears[slotIndex - 1] : -Infinity;
-  const right = slotIndex < sortedYears.length ? sortedYears[slotIndex] : Infinity;
-  // Equal year ALWAYS counts as correct in Hitster!
-  return year >= left && year <= right;
-}
-
-function insertSortedByYear(ids: string[], newId: string, songById: Map<string, WorshipSong>): string[] {
-  return [...ids, newId].sort((a, b) => {
-    const ya = songById.get(a)?.year ?? 0;
-    const yb = songById.get(b)?.year ?? 0;
-    return ya - yb || a.localeCompare(b);
-  });
-}
-
-function formatSlotHint(sortedYears: number[], year: number): string {
-  if (sortedYears.length === 0) return `Jahr ${year}`;
-  if (year < sortedYears[0]) return `vor ${sortedYears[0]}`;
-  if (year > sortedYears[sortedYears.length - 1]) return `nach ${sortedYears[sortedYears.length - 1]}`;
-  for (let i = 0; i < sortedYears.length; i++) {
-    if (year === sortedYears[i]) return `gleiches Jahr (${sortedYears[i]})`;
-    if (i < sortedYears.length - 1 && year > sortedYears[i] && year < sortedYears[i + 1]) {
-      return `zwischen ${sortedYears[i]} und ${sortedYears[i + 1]}`;
-    }
-  }
-  return `Jahr ${year}`;
-}
 
 function pickRandomSong(pool: WorshipSong[], usedIds: string[]): WorshipSong | null {
   const used = new Set(usedIds);
@@ -330,50 +306,26 @@ export function DigitalGameView({ songs, settings, onOpenSettings }: DigitalGame
   const resolveTurn = (placedSlot: number, bids: DigitalGameState['stealBids']) => {
     if (!game || !activePlayer || !currentSong) return;
 
-    const sortedYears = activePlayer.timelineIds.map((id) => songById.get(id)?.year ?? 0);
-    const placedCorrectly = isSlotCorrect(currentSong.year, sortedYears, placedSlot);
-    const hint = formatSlotHint(sortedYears, currentSong.year);
-
-    // Deduct 1 token from every player who actually made a steal bid
-    const bidPlayerIds = new Set(bids.map((b) => b.playerId));
-    let stolenBy: string | null = null;
-    if (!placedCorrectly && bids.length > 0) {
-      const winnerBid = bids.find((b) => isSlotCorrect(currentSong.year, sortedYears, b.slotIndex));
-      if (winnerBid) stolenBy = winnerBid.playerId;
-    }
-
-    const awardedTo = placedCorrectly ? activePlayer.id : stolenBy;
-    let nextCoopLives = game.coopLives;
-
-    const updatedPlayers = game.players.map((p) => {
-      let tokens = p.tokens - (bidPlayerIds.has(p.id) ? 1 : 0);
-      let timelineIds = p.timelineIds;
-      if (p.id === awardedTo) {
-        timelineIds = insertSortedByYear(p.timelineIds, currentSong.id, songById);
-      }
-      return { ...p, tokens: Math.max(0, tokens), timelineIds };
+    const result = evaluateTurnResolution({
+      activePlayer,
+      players: game.players,
+      song: currentSong,
+      songById,
+      placedSlot,
+      bids,
+      mode: game.mode,
+      coopLives: game.coopLives,
     });
-
-    if (game.mode === 'coop' && !placedCorrectly) {
-      nextCoopLives = Math.max(0, game.coopLives - 1);
-    }
 
     previewPlayer.applySpoilerFreeMediaSession(currentSong);
 
     setGame({
       ...game,
       phase: 'resolved',
-      players: updatedPlayers,
-      coopLives: nextCoopLives,
+      players: result.players,
+      coopLives: result.coopLives,
       stealBids: bids,
-      resolution: {
-        songId: currentSong.id,
-        placedCorrectly,
-        stolenByPlayerId: stolenBy,
-        awardedToPlayerId: awardedTo,
-        correctSlotHint: hint,
-        bonusClaimed: false,
-      },
+      resolution: result.resolution,
       lastEventMessage: null,
     });
   };

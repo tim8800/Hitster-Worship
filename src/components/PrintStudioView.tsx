@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { Download, FileText, Printer, Scissors, ShieldCheck } from 'lucide-react';
 import { ERA_BY_ID, type SongLanguage, type WorshipSong } from '../types';
+import { getMirroredSheetLayout } from '../services/gameEngine';
 
 interface PrintStudioViewProps {
   songs: WorshipSong[];
@@ -125,28 +126,8 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
     },
   ];
 
-  const getMirroredSheet = (sheet: WorshipSong[]): (WorshipSong | null)[] => {
-    const padded: (WorshipSong | null)[] = [...sheet];
-    while (padded.length < perSheet) padded.push(null);
-
-    if (mirrorMode === 'long') {
-      const out: (WorshipSong | null)[] = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = cols - 1; c >= 0; c--) {
-          out.push(padded[r * cols + c]);
-        }
-      }
-      return out;
-    } else {
-      const out: (WorshipSong | null)[] = [];
-      for (let r = rows - 1; r >= 0; r--) {
-        for (let c = 0; c < cols; c++) {
-          out.push(padded[r * cols + c]);
-        }
-      }
-      return out;
-    }
-  };
+  const getMirroredSheet = (sheet: WorshipSong[]): (WorshipSong | null)[] =>
+    getMirroredSheetLayout(sheet, cols, rows, mirrorMode);
 
   return (
     <div className="view-stack">

@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "build:catalog": "node scripts/build-catalog.mjs",
     "verify:catalog": "node scripts/verify-catalog.mjs",
-    "build:pdfs": "node scripts/generate-pdfs.mjs"
+    "build:pdfs": "node scripts/generate-pdfs.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "jsqr": "^1.4.0",
@@ -20,12 +22,16 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^29.1.1",
     "pdfkit": "^0.15.2",
     "typescript": "^5.7.2",
-    "vite": "^6.0.7"
+    "vite": "^6.0.7",
+    "vitest": "^5.1.2"
   }
 }

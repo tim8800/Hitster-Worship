@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Copy, LogOut, RefreshCw, Settings, Smartphone, Volume2 } from 'lucide-react';
-import type { AppSettings, AudioProviderMode } from '../types';
+import { CheckCircle2, Copy, LogOut, Monitor, Moon, RefreshCw, Settings, Smartphone, Sun, Volume2 } from 'lucide-react';
+import type { AppSettings, AudioProviderMode, ThemeMode } from '../types';
 import {
   disconnectSpotify,
   fetchSpotifyDevices,
@@ -85,7 +85,27 @@ export function SettingsView({ settings, onChange }: SettingsViewProps) {
     <div className="view-stack">
       {/* General Playback */}
       <section className="glass-panel section-card">
-        <h2><Settings size={20} /> Wiedergabe &amp; Setup</h2>
+        <h2><Settings size={20} /> Design, Wiedergabe &amp; Setup</h2>
+
+        <div className="setting-group">
+          <label className="setting-label">Erscheinungsbild (Light &amp; Dark Mode)</label>
+          <div className="theme-picker">
+            {([
+              { id: 'system', label: 'System', icon: Monitor },
+              { id: 'light', label: 'Hell', icon: Sun },
+              { id: 'dark', label: 'Dunkel', icon: Moon },
+            ] as { id: ThemeMode; label: string; icon: typeof Sun }[]).map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                className={`theme-opt ${settings.theme === id ? 'active' : ''}`}
+                onClick={() => update('theme', id)}
+              >
+                <Icon size={16} />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="setting-group">
           <label className="setting-label">Standard-Audiomodus beim Scannen</label>

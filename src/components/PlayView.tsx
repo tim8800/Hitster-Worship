@@ -20,6 +20,7 @@ import { ERA_BY_ID, ERA_LIST, type AppSettings, type SongEra, type SongLanguage,
 import { previewPlayer, type PreviewState } from '../services/audioPreview';
 import { isSpotifyConnected, pauseSpotifyConnect, playOnSpotifyConnect } from '../services/spotify';
 import { pauseAppleMusicKit, playWithAppleMusicKit } from '../services/appleMusic';
+import { findSongByInput } from '../services/gameEngine';
 import { QrScanner } from './QrScanner';
 
 interface PlayViewProps {
@@ -30,20 +31,6 @@ interface PlayViewProps {
   onResetSession: () => void;
   settings: AppSettings;
   onOpenSettings: () => void;
-}
-
-function parseCardCode(raw: string): string {
-  const trimmed = raw.trim();
-  try {
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-      const url = new URL(trimmed);
-      const param = url.searchParams.get('card') || url.searchParams.get('id');
-      if (param) return param.toUpperCase();
-    }
-  } catch {
-    // ignore URL parse failure
-  }
-  return trimmed.toUpperCase();
 }
 
 function formatTime(sec: number): string {
@@ -128,25 +115,9 @@ export function PlayView({
     [filteredPool, playedIds]
   );
 
-  const findSongByInput = (raw: string): WorshipSong | null => {
-    const code = parseCardCode(raw);
-    if (!code) return null;
-
-    const exact = songs.find((s) => s.id.toUpperCase() === code);
-    if (exact) return exact;
-
-    const numeric = code.replace(/[^0-9]/g, '');
-    if (numeric) {
-      const n = parseInt(numeric, 10);
-      const byNum = songs.find((s) => s.cardNumber === n);
-      if (byNum) return byNum;
-    }
-    return null;
-  };
-
   const handleScanResult = (raw: string) => {
     setScannerOpen(false);
-    const found = findSongByInput(raw);
+    const found = findSongByInput(songs, raw);
     if (found) {
       setLookupError(null);
       onSelectSong(found);
@@ -157,7 +128,7 @@ export function PlayView({
 
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const found = findSongByInput(manualInput);
+    const found = findSongByInput(songs, manualInput);
     if (found) {
       setManualInput('');
       setLookupError(null);
@@ -239,13 +210,19 @@ export function PlayView({
         </div>
 
         <div className="action-grid">
-          <button className="btn btn-primary btn-lg" onClick={() => setScannerOpen(true)}>
-            <Camera size={20} />
-            <span>QR scannen</span>
+          <button className="hero-tile hero-tile-primary" onClick={() => setScannerOpen(true)}>
+            <span className="tile-icon"><Camera size={21} /></span>
+            <span className="tile-text">
+              <strong>QR scannen</strong>
+              <small>Gedruckte Karte</small>
+            </span>
           </button>
-          <button className="btn btn-gold-outline btn-lg" onClick={handleDrawRandom}>
-            <Shuffle size={20} />
-            <span>Digital ziehen</span>
+          <button className="hero-tile hero-tile-gold" onClick={handleDrawRandom}>
+            <span className="tile-icon"><Shuffle size={21} /></span>
+            <span className="tile-text">
+              <strong>Digital ziehen</strong>
+              <small>{unplayedPool.length} verfügbar</small>
+            </span>
           </button>
         </div>
 

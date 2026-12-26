@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   spotifyClientId: '',
   appleDeveloperToken: '',
   spoilerFreeMode: true,
+  theme: 'system',
 };
 
 export const DEFAULT_TEAMS: PlayerTeam[] = [
