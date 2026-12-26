@@ -7,7 +7,7 @@ beforeEach(() => {
   document.documentElement.dataset.theme = 'dark';
 });
 
-describe('Worship Hitster UI', () => {
+describe('HimmelHits UI', () => {
   it('toggles Light and Dark Mode via the header button and persists it', () => {
     render(<App />);
     const toggle = screen.getByRole('button', { name: /design wechseln/i });
@@ -121,7 +121,7 @@ describe('Worship Hitster UI', () => {
     // Open Sammelliste button now visible in catalog header
     fireEvent.click(within(main).getByRole('button', { name: /Sammelliste \(1\)/i }));
     const ghLink = screen.getByRole('link', { name: /Gesammelt auf GitHub/i });
-    expect(ghLink.getAttribute('href')).toContain('github.com/tim8800/Hitster-Worship/issues/new');
+    expect(ghLink.getAttribute('href')).toContain('github.com/tim8800/himmelhits/issues/new');
     expect(ghLink.getAttribute('href')).toContain('Neues+Lied');
   });
 

@@ -6,7 +6,7 @@ import {
   type SongSuggestionFeedback,
 } from '../types';
 
-export const GITHUB_REPO_URL = 'https://github.com/tim8800/Hitster-Worship';
+export const GITHUB_REPO_URL = 'https://github.com/tim8800/himmelhits';
 const MAX_ISSUE_URL_LENGTH = 6500;
 
 export function getReportReasonLabel(reason: ReportReason): string {
@@ -135,7 +135,7 @@ export function buildBatchIssueUrl(items: FeedbackItem[]): {
 export function formatFeedbackShareText(items: FeedbackItem[]): string {
   const reports = items.filter((i): i is SongReportFeedback => i.kind === 'report');
   const suggestions = items.filter((i): i is SongSuggestionFeedback => i.kind === 'suggestion');
-  const lines: string[] = ['Worship Hitster — Feedback'];
+  const lines: string[] = ['HimmelHits — Feedback'];
 
   if (reports.length > 0) {
     lines.push('', 'Fehlermeldungen:');

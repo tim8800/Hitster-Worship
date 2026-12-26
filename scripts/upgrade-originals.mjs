@@ -175,7 +175,7 @@ function scoreOriginal(song, track) {
 async function fetchItunes(term, country = 'DE', limit = 15, attempt = 0) {
   const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${country}&entity=song&limit=${limit}`;
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'WorshipHitsterOriginals/1.0' } });
+    const res = await fetch(url, { headers: { 'User-Agent': 'HimmelHitsOriginals/1.0' } });
     if (res.status === 429 || res.status === 403) {
       if (attempt >= 3) {
         return { rateLimited: true, results: [] };

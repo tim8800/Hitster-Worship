@@ -1,4 +1,4 @@
-# Worship Hitster
+# HimmelHits
 
 Das christliche Musik-Zeitstrahlspiel als **Progressive Web App (PWA)** — mit über **330 deutschen & englischen Worship-Liedern** (von historischen Kirchenliedern ab 1529 bis zu aktuellem Worship 2025), **Spotify- & Apple-Music-Integration** und **druckfertigen 65 × 65 mm A4-Duplex-Karten**.
 
@@ -14,15 +14,15 @@ Das christliche Musik-Zeitstrahlspiel als **Progressive Web App (PWA)** — mit 
 
 ## Fertige Druck-PDFs (`./print/`)
 
-Alle Karten liegen im klassischen **Hitster-Format (65 × 65 mm quadratisch)**, 12 Karten pro A4-Blatt (3 × 4), mit äußeren Schnittmarken und **gespiegelten Lösungsseiten für Duplexdruck („Über lange Kante wenden“)**:
+Alle Karten liegen im klassischen **Kartenformat (65 × 65 mm quadratisch)**, 12 Karten pro A4-Blatt (3 × 4), mit äußeren Schnittmarken und **gespiegelten Lösungsseiten für Duplexdruck („Über lange Kante wenden“)**:
 
 | Datei | Inhalt |
 |---|---|
-| `print/Worship-Hitster-Starter-Deck-120-A4-Duplex.pdf` | 120 ausgewogene Karten (DE + EN, alle 5 Epochen) |
-| `print/Worship-Hitster-Komplett-A4-Duplex.pdf` | Komplettes Deck mit allen verifizierten Songs |
-| `print/Worship-Hitster-Deutsch-A4-Duplex.pdf` | Nur deutschsprachige Lieder |
-| `print/Worship-Hitster-Englisch-A4-Duplex.pdf` | Nur englischsprachige Lieder |
-| `print/Worship-Hitster-Regeln-und-Tokens-A4.pdf` | Spielregeln, Druckanleitung & 24 ausschneidbare Tokens (Ø 36 mm) |
+| `print/HimmelHits-Starter-Deck-120-A4-Duplex.pdf` | 120 ausgewogene Karten (DE + EN, alle 5 Epochen) |
+| `print/HimmelHits-Komplett-A4-Duplex.pdf` | Komplettes Deck mit allen verifizierten Songs |
+| `print/HimmelHits-Deutsch-A4-Duplex.pdf` | Nur deutschsprachige Lieder |
+| `print/HimmelHits-Englisch-A4-Duplex.pdf` | Nur englischsprachige Lieder |
+| `print/HimmelHits-Regeln-und-Tokens-A4.pdf` | Spielregeln, Druckanleitung & 24 ausschneidbare Tokens (Ø 36 mm) |
 
 **Wichtig beim Drucken:**
 1. Papier: 200–300 g/m² weißer Karton (oder normales Papier + Laminierfolie).
@@ -37,7 +37,7 @@ Alle Karten liegen im klassischen **Hitster-Format (65 × 65 mm quadratisch)**, 
 ## Musik-Wiedergabe: Spotify & Apple Music
 
 1. **Standard (sofort spielbar, 0 € / kein Login):**
-   Spielt die offizielle, **100 % spoilerfreie 30-Sekunden-Vorschau** aus dem Apple-Music-Katalog direkt in der App — sogar der iOS-/Android-Sperrbildschirm zeigt vor dem Auflösen nur *„Worship Hitster — Rate das Jahr!“*.
+   Spielt die offizielle, **100 % spoilerfreie 30-Sekunden-Vorschau** aus dem Apple-Music-Katalog direkt in der App — sogar der iOS-/Android-Sperrbildschirm zeigt vor dem Auflösen nur *„HimmelHits — Rate das Jahr!“*.
 2. **Spotify Connect (volle Songs, kostenloses Setup):**
    - Auf [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) kostenlos eine App anlegen.
    - Die angezeigte **Redirect-URI** aus dem Tab **Setup** der App dort eintragen.
@@ -72,12 +72,12 @@ npm run build:pdfs       # Alle 5 A4-Duplex-PDFs in ./print/ neu erzeugen
 Damit Safari/Chrome auf dem Smartphone die Kamera für den QR-Scanner freigibt, braucht die Website **HTTPS**. Das geht dauerhaft kostenlos in wenigen Minuten:
 
 - **GitHub Pages (empfohlen):** Ein fertiger Workflow liegt bereits unter `.github/workflows/deploy.yml`.
-  1. Auf GitHub ein neues **öffentliches (Public)** Repository anlegen (z. B. `worship-hitster`).
+  1. Auf GitHub ein neues **öffentliches (Public)** Repository anlegen (z. B. `himmelhits`).
   2. Den lokalen Ordner verbinden und hochladen:
      ```bash
-     git remote add origin https://github.com/<DEIN-NAME>/worship-hitster.git
+     git remote add origin https://github.com/<DEIN-NAME>/himmelhits.git
      git push -u origin main
      ```
-  3. Im GitHub-Repository unter **Settings → Pages → Build and deployment** bei *Source* **„Deploy from a branch“** wählen, Branch **`gh-pages`** (`/ (root)`) auswählen und auf **Save** klicken. Nach ca. 1 Minute ist die Seite unter `https://<DEIN-NAME>.github.io/Hitster-Worship/` live.
+  3. Im GitHub-Repository unter **Settings → Pages → Build and deployment** bei *Source* **„Deploy from a branch“** wählen, Branch **`gh-pages`** (`/ (root)`) auswählen und auf **Save** klicken. Nach ca. 1 Minute ist die Seite unter `https://<DEIN-NAME>.github.io/himmelhits/` live.
 - **Netlify Drop:** `npm run build` ausführen und den Ordner `dist/` per Drag & Drop auf app.netlify.com/drop ziehen.
 - **Vercel:** Projektordner verbinden (`vercel` oder GitHub-Import), Build-Befehl `npm run build`, Output `dist`.

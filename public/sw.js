@@ -1,4 +1,4 @@
-const CACHE_NAME = 'worship-hitster-v1';
+const CACHE_NAME = 'himmelhits-v1';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

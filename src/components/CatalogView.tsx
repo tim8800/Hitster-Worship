@@ -139,7 +139,7 @@ export function CatalogView({
           <div>
             <h2><Disc3 size={20} /> Song-Katalog ({songs.length})</h2>
             <p className="muted-sm">
-              {stats.de} Deutsch · {stats.en} Englisch · 1529–2025
+              {stats.de} Deutsch · {stats.en} Englisch · 1529–2026
             </p>
           </div>
           <div className="btn-row" style={{ justifyContent: 'flex-end' }}>

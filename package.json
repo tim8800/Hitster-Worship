@@ -1,9 +1,9 @@
 {
-  "name": "worship-hitster",
+  "name": "himmelhits",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Christliches Worship-Musik-Zeitstrahlspiel (PWA) mit Spotify- & Apple-Music-Integration sowie druckfertigen 65×65 mm A4-Duplex-Karten.",
+  "description": "HimmelHits — Christliches Worship-Musik-Zeitstrahlspiel (PWA) mit Spotify- & Apple-Music-Integration sowie druckfertigen A4-Duplex-Karten.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

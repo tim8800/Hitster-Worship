@@ -1,4 +1,4 @@
-// Kuratierter Song-Bestand für Worship Hitster (1529–2025)
+// Kuratierter Song-Bestand für HimmelHits (1529–2026)
 // Felder:
 //   title: Anzeigetitel auf der Karte
 //   artist: Bekannter Komponist / Original-Interpret auf der Karte

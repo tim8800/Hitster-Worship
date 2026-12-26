@@ -82,7 +82,7 @@ describe('Spam-free Feedback Service', () => {
 
   it('formats clean German share text for chat groups', () => {
     const txt = formatFeedbackShareText([sampleReport, sampleSuggestion]);
-    expect(txt).toContain('Worship Hitster — Feedback');
+    expect(txt).toContain('HimmelHits — Feedback');
     expect(txt).toContain('WH-105 Ich bin bei dir (2017): Falsche Aufnahme / Cover');
     expect(txt).toContain('In der Stille — Albert Frey (2008) [DE]');
   });

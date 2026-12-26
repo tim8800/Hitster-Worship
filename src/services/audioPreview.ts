@@ -82,14 +82,14 @@ class AudioPreviewPlayer {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: revealedSong.title,
           artist: `${revealedSong.artist} (${revealedSong.year})`,
-          album: 'Worship Hitster',
+          album: 'HimmelHits',
           artwork: revealedSong.artworkUrl
             ? [{ src: revealedSong.artworkUrl, sizes: '300x300', type: 'image/jpeg' }]
             : [],
         });
       } else {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: 'Worship Hitster',
+          title: 'HimmelHits',
           artist: 'Rate das Jahr! (Spoilerfrei)',
           album: 'Unbekannte Karte',
         });

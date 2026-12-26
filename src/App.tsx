@@ -160,7 +160,7 @@ export function App() {
         <div className="brand-lockup">
           <img src="./icon.svg" alt="" className="brand-logo" />
           <div>
-            <h1>WORSHIP HITSTER</h1>
+            <h1>HIMMELHITS</h1>
             <span className="brand-sub">{allSongs.length} Songs · Deutsch &amp; Englisch</span>
           </div>
         </div>

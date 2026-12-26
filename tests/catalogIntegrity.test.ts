@@ -67,6 +67,16 @@ describe('Catalog Integrity & Immutable QR Code Lock', () => {
     expect(Math.max(...years)).toBeGreaterThanOrEqual(2025);
   });
 
+  it('includes the requested song "Gut geliebt" by Nele Anne (2026)', () => {
+    const gutGeliebt = songs.find(
+      (s) => s.title.toLowerCase() === 'gut geliebt' && s.artist.toLowerCase().includes('nele anne')
+    );
+    expect(gutGeliebt).toBeDefined();
+    expect(gutGeliebt!.year).toBe(2026);
+    expect(gutGeliebt!.language).toBe('de');
+    expect(gutGeliebt!.cardNumber).toBeGreaterThanOrEqual(316);
+  });
+
   it('has valid HTTPS preview URLs and zero blocked instrumental/children recordings', () => {
     const forbidden = /klingendes gesangbuch|vorspiel|mitsingen|mistsingen|bernd dietrich|piano hymnal|organ accompaniment|guntermann|matthias lange|posaunen|blechbläser|kinder lieder|one voice children/i;
     for (const s of songs) {

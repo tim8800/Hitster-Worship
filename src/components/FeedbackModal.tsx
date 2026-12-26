@@ -112,7 +112,7 @@ export function FeedbackModal({
     const text = formatFeedbackShareText(items);
     try {
       if (typeof navigator.share === 'function') {
-        await navigator.share({ title: 'Worship Hitster Feedback', text });
+        await navigator.share({ title: 'HimmelHits Feedback', text });
         return;
       }
     } catch {

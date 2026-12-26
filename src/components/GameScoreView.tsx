@@ -182,7 +182,7 @@ export function GameScoreView({
           </section>
 
           <section className="glass-panel section-card">
-            <h3>Kurzregeln — Worship Hitster</h3>
+            <h3>Kurzregeln — HimmelHits</h3>
             <div className="rules-grid">
               <div className="rule-item">
                 <span className="rule-num">1</span>

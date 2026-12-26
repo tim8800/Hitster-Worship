@@ -234,7 +234,7 @@ function scoreCandidate(song, track) {
 async function fetchItunes(term, country = 'DE', limit = 15, attempt = 0) {
   const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${country}&entity=song&limit=${limit}`;
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'WorshipHitsterCatalogBuilder/1.0' } });
+    const res = await fetch(url, { headers: { 'User-Agent': 'HimmelHitsCatalogBuilder/1.0' } });
     if (res.status === 429 || res.status === 403) {
       if (attempt >= 4) {
         console.warn(`  [WARN] Rate limit (${res.status}) for "${term}" after retries.`);
@@ -376,7 +376,7 @@ function selectBalancedStarterDeck(songs, targetSize = 120) {
 
 async function main() {
   const OFFLINE = process.argv.includes('--offline');
-  console.log(`Worship Hitster Catalog Builder${OFFLINE ? ' (cache-only)' : ''}`);
+  console.log(`HimmelHits Catalog Builder${OFFLINE ? ' (cache-only)' : ''}`);
   console.log(`Curated candidates: ${CURATED_SONGS.length}`);
 
   const cache = await loadCache();

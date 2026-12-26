@@ -423,7 +423,7 @@ export function DigitalGameView({ songs, settings, onOpenSettings, onReportSong 
             <h2>Komplett Digital spielen</h2>
             <p className="muted-sm">
               Kein Drucker nötig! Jedes Team hat seinen eigenen interaktiven Zeitstrahl inkl. aller
-              Hitster-Regeln: Einordnen, Dazwischenrufen (Token-Steal), Song tauschen &amp; Karten kaufen.
+              Zeitstrahl-Regeln: Einordnen, Dazwischenrufen (Token-Steal), Song tauschen &amp; Karten kaufen.
             </p>
           </div>
         </div>

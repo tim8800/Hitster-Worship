@@ -48,7 +48,7 @@ export async function ensureMusicKit(developerToken: string): Promise<MusicKitIn
   if (configuredToken !== token) {
     const instance = await window.MusicKit.configure({
       developerToken: token,
-      app: { name: 'Worship Hitster', build: '1.0.0' },
+      app: { name: 'HimmelHits', build: '1.0.0' },
     });
     configuredToken = token;
     return instance;

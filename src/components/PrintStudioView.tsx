@@ -72,27 +72,27 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
 
   const colorPdfs = [
     {
-      name: 'Worship-Hitster-Starter-Deck-120-A4-Duplex.pdf',
+      name: 'HimmelHits-Starter-Deck-120-A4-Duplex.pdf',
       title: 'Starter-Deck (120 Karten)',
       meta: '10 Blätter / 20 Seiten · Ausgewogener Mix DE & EN',
     },
     {
-      name: 'Worship-Hitster-Komplett-A4-Duplex.pdf',
+      name: 'HimmelHits-Komplett-A4-Duplex.pdf',
       title: `Komplett-Deck (${baseCount} Karten)`,
-      meta: `${Math.ceil(baseCount / 12)} Blätter · Alle verifizierten Songs (1529–2025)`,
+      meta: `${Math.ceil(baseCount / 12)} Blätter · Alle verifizierten Songs (1529–2026)`,
     },
     {
-      name: 'Worship-Hitster-Deutsch-A4-Duplex.pdf',
+      name: 'HimmelHits-Deutsch-A4-Duplex.pdf',
       title: `Nur Deutsch (${deCount} Karten)`,
       meta: `${Math.ceil(deCount / 12)} Blätter · Kirchenlieder, NGL, Lobpreis & Modern`,
     },
     {
-      name: 'Worship-Hitster-Englisch-A4-Duplex.pdf',
+      name: 'HimmelHits-Englisch-A4-Duplex.pdf',
       title: `Nur Englisch (${enCount} Karten)`,
       meta: `${Math.ceil(enCount / 12)} Blätter · Hymns, Praise, Hillsong, Bethel & mehr`,
     },
     {
-      name: 'Worship-Hitster-Regeln-und-Tokens-A4.pdf',
+      name: 'HimmelHits-Regeln-und-Tokens-A4.pdf',
       title: 'Regeln, Druckanleitung & 24 Tokens (Farbe)',
       meta: '2 Seiten · Runde Worship-Tokens (Ø 36 mm)',
     },
@@ -100,27 +100,27 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
 
   const bwPdfs = [
     {
-      name: 'Worship-Hitster-SW-Kompakt-Starter-120-A4-Duplex.pdf',
+      name: 'HimmelHits-SW-Kompakt-Starter-120-A4-Duplex.pdf',
       title: 'S/W Kompakt Starter-Deck (120 Karten)',
       meta: 'Nur 6 Blätter / 12 Seiten! · 48 × 48 mm · ~85 % weniger Toner',
     },
     {
-      name: 'Worship-Hitster-SW-Kompakt-Komplett-A4-Duplex.pdf',
+      name: 'HimmelHits-SW-Kompakt-Komplett-A4-Duplex.pdf',
       title: `S/W Kompakt Komplett (${baseCount} Karten)`,
       meta: `Nur ${Math.ceil(baseCount / 20)} Blätter · 20 Karten pro A4-Blatt`,
     },
     {
-      name: 'Worship-Hitster-SW-Kompakt-Deutsch-A4-Duplex.pdf',
+      name: 'HimmelHits-SW-Kompakt-Deutsch-A4-Duplex.pdf',
       title: `S/W Kompakt Deutsch (${deCount} Karten)`,
       meta: `${Math.ceil(deCount / 20)} Blätter · Druckfreundliche Konturen`,
     },
     {
-      name: 'Worship-Hitster-SW-Kompakt-Englisch-A4-Duplex.pdf',
+      name: 'HimmelHits-SW-Kompakt-Englisch-A4-Duplex.pdf',
       title: `S/W Kompakt Englisch (${enCount} Karten)`,
       meta: `${Math.ceil(enCount / 20)} Blätter · Druckfreundliche Konturen`,
     },
     {
-      name: 'Worship-Hitster-SW-Regeln-und-Tokens-A4.pdf',
+      name: 'HimmelHits-SW-Regeln-und-Tokens-A4.pdf',
       title: 'S/W Regeln & 24 Outline-Tokens',
       meta: '2 Seiten · Reines Schwarz-Weiß ohne Vollflächen',
     },
@@ -128,22 +128,22 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
 
   const miniPdfs = [
     {
-      name: 'Worship-Hitster-SW-Mini-Starter-120-A4-Duplex.pdf',
+      name: 'HimmelHits-SW-Mini-Starter-120-A4-Duplex.pdf',
       title: 'S/W Mini Starter-Deck (120 Karten)',
       meta: 'Nur 4 Blätter / 8 Seiten! · 37 × 37 mm · 60 % weniger Papier',
     },
     {
-      name: 'Worship-Hitster-SW-Mini-Komplett-A4-Duplex.pdf',
+      name: 'HimmelHits-SW-Mini-Komplett-A4-Duplex.pdf',
       title: `S/W Mini Komplett (${baseCount} Karten)`,
       meta: `Exakt ${Math.ceil(baseCount / 35)} volle Blätter! · 35 Karten pro A4-Blatt`,
     },
     {
-      name: 'Worship-Hitster-SW-Mini-Deutsch-A4-Duplex.pdf',
+      name: 'HimmelHits-SW-Mini-Deutsch-A4-Duplex.pdf',
       title: `S/W Mini Deutsch (${deCount} Karten)`,
       meta: `${Math.ceil(deCount / 35)} Blätter · Ultra-Spar-Edition`,
     },
     {
-      name: 'Worship-Hitster-SW-Mini-Englisch-A4-Duplex.pdf',
+      name: 'HimmelHits-SW-Mini-Englisch-A4-Duplex.pdf',
       title: `S/W Mini Englisch (${enCount} Karten)`,
       meta: `${Math.ceil(enCount / 35)} Blätter · Ultra-Spar-Edition`,
     },
@@ -309,7 +309,7 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
         {selectedCards.length > 0 && (
           <div className="mini-card-preview">
             <div className={`preview-sample front-sample ${printStyle !== 'color65' ? 'is-bw' : ''} ${printStyle === 'bw37' ? 'is-mini-prev' : ''}`}>
-              <div className="p-brand">WORSHIP HITSTER</div>
+              <div className="p-brand">HIMMELHITS</div>
               {qrMap[selectedCards[0].id] && (
                 <img src={qrMap[selectedCards[0].id]} alt="QR Vorschau" className="p-qr" />
               )}
@@ -354,7 +354,7 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
                     <div key={i} className={`print-card ${cardSizeClass}`}>
                       {song && (
                         <div className={isMini ? 'pc-inner-front-mini' : isBw ? 'pc-inner-front-bw' : 'pc-inner-front'}>
-                          <div className={isMini ? 'pc-brand-mini' : 'pc-brand'}>WORSHIP HITSTER</div>
+                          <div className={isMini ? 'pc-brand-mini' : 'pc-brand'}>HIMMELHITS</div>
                           {qrMap[song.id] && <img src={qrMap[song.id]} alt={song.id} className={isMini ? 'pc-qr-mini' : isBw ? 'pc-qr-bw' : 'pc-qr'} />}
                           {!isBw && <div className="pc-sub">SCANNEN &amp; RATEN</div>}
                           <div className={isMini ? 'pc-num-mini' : isBw ? 'pc-num-bw' : 'pc-num'}>#{String(song.cardNumber).padStart(3, '0')}</div>

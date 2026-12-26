@@ -28,7 +28,7 @@ describe('QR & Manual Card Lookup', () => {
   it('parses raw IDs and deep-link URLs', () => {
     expect(parseCardCode('wh-001')).toBe('WH-001');
     expect(parseCardCode('  42 ')).toBe('42');
-    expect(parseCardCode('https://tim8800.github.io/Hitster-Worship/?card=wh-105')).toBe('WH-105');
+    expect(parseCardCode('https://tim8800.github.io/himmelhits/?card=wh-105')).toBe('WH-105');
     expect(parseCardCode('https://example.com/?id=WH-012')).toBe('WH-012');
   });
 

@@ -15,7 +15,7 @@ const MM = 72 / 25.4;
 const PAGE_W = 210 * MM;
 const PAGE_H = 297 * MM;
 
-// Classic Hitster card dimensions: 65 × 65 mm, 3 cols × 4 rows = 12 cards / sheet
+// Classic square card dimensions: 65 × 65 mm, 3 cols × 4 rows = 12 cards / sheet
 const CARD_SIZE = 65 * MM;
 const COLS = 3;
 const ROWS = 4;
@@ -143,7 +143,7 @@ function drawFrontCard(doc, song, x, y) {
     .font('Helvetica-Bold')
     .fontSize(7.2)
     .fillColor(NAVY)
-    .text('WORSHIP HITSTER', x + 4 * MM, y + 7.2 * MM, {
+    .text('HIMMELHITS', x + 4 * MM, y + 7.2 * MM, {
       width: CARD_SIZE - 8 * MM,
       align: 'center',
       characterSpacing: 0.9,
@@ -315,7 +315,7 @@ function drawSheetMeta(doc, deckTitle, sheetNum, totalSheets, sideLabel) {
     .fontSize(6.8)
     .fillColor('#8a90a2')
     .text(
-      `Worship Hitster  •  ${deckTitle}  •  Blatt ${sheetNum}/${totalSheets}  •  ${sideLabel}`,
+      `HimmelHits  •  ${deckTitle}  •  Blatt ${sheetNum}/${totalSheets}  •  ${sideLabel}`,
       MARGIN_X,
       6.2 * MM,
       { width: GRID_W, align: 'center' }
@@ -328,7 +328,7 @@ function drawSheetMeta(doc, deckTitle, sheetNum, totalSheets, sideLabel) {
     .text(
       sideLabel.includes('Vorderseite')
         ? 'Druckeinstellung: 100 % Skalierung (Tatsächliche Größe)  •  Beidseitig über LANGE KANTE wenden'
-        : 'Gespiegelte Lösungsseite (Duplex: Lange Kante wenden)  •  65 × 65 mm Hitster-Format',
+        : 'Gespiegelte Lösungsseite (Duplex: Lange Kante wenden)  •  65 × 65 mm Kartenformat',
       MARGIN_X,
       PAGE_H - 9.8 * MM,
       { width: GRID_W, align: 'center' }
@@ -343,8 +343,8 @@ async function generateCardDeckPdf(filename, deckTitle, cards) {
     margin: 0,
     autoFirstPage: false,
     info: {
-      Title: `Worship Hitster — ${deckTitle}`,
-      Author: 'Worship Hitster',
+      Title: `HimmelHits — ${deckTitle}`,
+      Author: 'HimmelHits',
       Subject: 'Druckfertige 65×65 mm A4-Duplex-Spielkarten',
     },
   });
@@ -396,14 +396,14 @@ async function generateCardDeckPdf(filename, deckTitle, cards) {
 }
 
 async function generateRulesAndTokensPdf(totalSongs) {
-  const outPath = path.join(PRINT_DIR, 'Worship-Hitster-Regeln-und-Tokens-A4.pdf');
+  const outPath = path.join(PRINT_DIR, 'HimmelHits-Regeln-und-Tokens-A4.pdf');
   const doc = new PDFDocument({
     size: [PAGE_W, PAGE_H],
     margin: 0,
     autoFirstPage: false,
     info: {
-      Title: 'Worship Hitster — Spielregeln, Druckanleitung & Tokens',
-      Author: 'Worship Hitster',
+      Title: 'HimmelHits — Spielregeln, Druckanleitung & Tokens',
+      Author: 'HimmelHits',
     },
   });
 
@@ -427,13 +427,13 @@ async function generateRulesAndTokensPdf(totalSongs) {
     .font('Helvetica-Bold')
     .fontSize(26)
     .fillColor('#ffffff')
-    .text('WORSHIP HITSTER', m, 11 * MM, { width: w, align: 'center', characterSpacing: 1.5 });
+    .text('HIMMELHITS', m, 11 * MM, { width: w, align: 'center', characterSpacing: 1.5 });
   doc
     .font('Helvetica')
     .fontSize(11)
     .fillColor(GOLD_LIGHT)
     .text(
-      `Das christliche Musik-Zeitstrahlspiel  •  ${totalSongs} deutsche & englische Songs (1529–2025)`,
+      `Das christliche Musik-Zeitstrahlspiel  •  ${totalSongs} deutsche & englische Songs (1529–2026)`,
       m,
       23.5 * MM,
       { width: w, align: 'center' }
@@ -465,14 +465,14 @@ async function generateRulesAndTokensPdf(totalSongs) {
 
   sectionTitle('1. Vorbereitung');
   body(
-    'Druckt das gewünschte Kartendeck (z. B. das Starter-Deck mit 120 ausgewogenen Karten) und schneidet die Karten entlang der Markierungen aus. Öffnet die Worship-Hitster-Website auf dem Smartphone (am besten mit Bluetooth-Box). Alle Karten liegen mit der QR-Seite nach oben als Nachziehstapel bereit.'
+    'Druckt das gewünschte Kartendeck (z. B. das Starter-Deck mit 120 ausgewogenen Karten) und schneidet die Karten entlang der Markierungen aus. Öffnet die HimmelHits-Website auf dem Smartphone (am besten mit Bluetooth-Box). Alle Karten liegen mit der QR-Seite nach oben als Nachziehstapel bereit.'
   );
   bullet('Startkarte', 'Jede Person bzw. jedes Team erhält eine zufällige Startkarte (Jahreszahl offen nach oben) als Beginn des eigenen Zeitstrahls.');
   bullet('Tokens', 'Jede Person / jedes Team startet mit 2 Worship-Tokens (aus Seite 2 ausschneidbar).');
 
   y += 2 * MM;
   sectionTitle('2. Spielablauf (Original-Modus)');
-  bullet('QR scannen', 'Ein DJ / eine Spielleitung scannt den QR-Code der obersten Karte mit der Worship-Hitster-Website und drückt Play — 100 % spoilerfrei!');
+  bullet('QR scannen', 'Ein DJ / eine Spielleitung scannt den QR-Code der obersten Karte mit der HimmelHits-Website und drückt Play — 100 % spoilerfrei!');
   bullet('Einordnen', 'Ordne das Lied zeitlich in deinen eigenen Zeitstrahl ein (links = älter, rechts = neuer, oder dazwischen). Tipp: Es gilt das originale Entstehungs-/Erstveröffentlichungsjahr!');
   bullet('Dazwischenrufen (Token!)', 'Meint ein anderes Team, dass die Karte falsch liegt, kann es 1 Token abgeben und eine alternative Position nennen, bevor aufgelöst wird. Liegt es richtig, bekommt es die Karte!');
   bullet('Auflösen', 'Dreht die Karte um. Liegt sie korrekt zwischen den Nachbarkarten (gleiches Jahr zählt immer als richtig), bleibt sie im Zeitstrahl. Wer zuerst 10 Karten im Zeitstrahl hat, gewinnt!');
@@ -549,7 +549,7 @@ async function generateRulesAndTokensPdf(totalSongs) {
     .font('Helvetica-Bold')
     .fontSize(16)
     .fillColor(NAVY)
-    .text('WORSHIP HITSTER — TOKENS', m, 13 * MM, { width: w, align: 'center', characterSpacing: 1 });
+    .text('HIMMELHITS — TOKENS', m, 13 * MM, { width: w, align: 'center', characterSpacing: 1 });
   doc
     .font('Helvetica')
     .fontSize(8.8)
@@ -608,7 +608,7 @@ async function generateRulesAndTokensPdf(totalSongs) {
   doc.end();
   const buf = await done;
   await fs.writeFile(outPath, buf);
-  console.log(`  [PDF] Worship-Hitster-Regeln-und-Tokens-A4.pdf — 2 Seiten (${(buf.length / 1024).toFixed(0)} KB)`);
+  console.log(`  [PDF] HimmelHits-Regeln-und-Tokens-A4.pdf — 2 Seiten (${(buf.length / 1024).toFixed(0)} KB)`);
 }
 
 async function drawBwCompactFrontCard(doc, song, x, y, size) {
@@ -633,7 +633,7 @@ async function drawBwCompactFrontCard(doc, song, x, y, size) {
     .font('Helvetica-Bold')
     .fontSize(5.4)
     .fillColor('#111111')
-    .text('WORSHIP HITSTER', x + 2.5 * MM, y + 4.3 * MM, {
+    .text('HIMMELHITS', x + 2.5 * MM, y + 4.3 * MM, {
       width: size - 5 * MM,
       align: 'center',
       characterSpacing: 0.65,
@@ -813,8 +813,8 @@ async function generateBwCompactDeckPdf(filename, deckTitle, cards) {
     margin: 0,
     autoFirstPage: false,
     info: {
-      Title: `Worship Hitster (S/W Kompakt) — ${deckTitle}`,
-      Author: 'Worship Hitster',
+      Title: `HimmelHits (S/W Kompakt) — ${deckTitle}`,
+      Author: 'HimmelHits',
       Subject: 'Druckfreundliche 48×48 mm S/W A4-Duplex-Spielkarten (20 Karten pro Blatt)',
     },
   });
@@ -838,7 +838,7 @@ async function generateBwCompactDeckPdf(filename, deckTitle, cards) {
       .fontSize(6.6)
       .fillColor('#555555')
       .text(
-        `Worship Hitster (S/W Kompakt 48×48 mm)  •  ${deckTitle}  •  Blatt ${sheet + 1}/${totalSheets}  •  Vorderseite (QR)`,
+        `HimmelHits (S/W Kompakt 48×48 mm)  •  ${deckTitle}  •  Blatt ${sheet + 1}/${totalSheets}  •  Vorderseite (QR)`,
         bwMarginX,
         11 * MM,
         { width: bwGridW, align: 'center' }
@@ -868,7 +868,7 @@ async function generateBwCompactDeckPdf(filename, deckTitle, cards) {
       .fontSize(6.6)
       .fillColor('#555555')
       .text(
-        `Worship Hitster (S/W Kompakt 48×48 mm)  •  ${deckTitle}  •  Blatt ${sheet + 1}/${totalSheets}  •  Rückseite (Lösung)`,
+        `HimmelHits (S/W Kompakt 48×48 mm)  •  ${deckTitle}  •  Blatt ${sheet + 1}/${totalSheets}  •  Rückseite (Lösung)`,
         bwMarginX,
         11 * MM,
         { width: bwGridW, align: 'center' }
@@ -900,14 +900,14 @@ async function generateBwCompactDeckPdf(filename, deckTitle, cards) {
 }
 
 async function generateBwRulesAndTokensPdf(totalSongs) {
-  const outPath = path.join(PRINT_DIR, 'Worship-Hitster-SW-Regeln-und-Tokens-A4.pdf');
+  const outPath = path.join(PRINT_DIR, 'HimmelHits-SW-Regeln-und-Tokens-A4.pdf');
   const doc = new PDFDocument({
     size: [PAGE_W, PAGE_H],
     margin: 0,
     autoFirstPage: false,
     info: {
-      Title: 'Worship Hitster (S/W) — Spielregeln, Druckanleitung & Tokens',
-      Author: 'Worship Hitster',
+      Title: 'HimmelHits (S/W) — Spielregeln, Druckanleitung & Tokens',
+      Author: 'HimmelHits',
     },
   });
 
@@ -928,13 +928,13 @@ async function generateBwRulesAndTokensPdf(totalSongs) {
     .font('Helvetica-Bold')
     .fontSize(24)
     .fillColor('#000000')
-    .text('WORSHIP HITSTER', m, 18.5 * MM, { width: w, align: 'center', characterSpacing: 1.4 });
+    .text('HIMMELHITS', m, 18.5 * MM, { width: w, align: 'center', characterSpacing: 1.4 });
   doc
     .font('Helvetica')
     .fontSize(9.6)
     .fillColor('#333333')
     .text(
-      `Druckfreundliche S/W-Edition  •  ${totalSongs} deutsche & englische Songs (1529–2025)`,
+      `Druckfreundliche S/W-Edition  •  ${totalSongs} deutsche & englische Songs (1529–2026)`,
       m,
       29.5 * MM,
       { width: w, align: 'center' }
@@ -1011,7 +1011,7 @@ async function generateBwRulesAndTokensPdf(totalSongs) {
     .font('Helvetica-Bold')
     .fontSize(15)
     .fillColor('#000000')
-    .text('WORSHIP HITSTER — S/W TOKENS', m, 13 * MM, { width: w, align: 'center', characterSpacing: 0.9 });
+    .text('HIMMELHITS — S/W TOKENS', m, 13 * MM, { width: w, align: 'center', characterSpacing: 0.9 });
   doc
     .font('Helvetica')
     .fontSize(8.6)
@@ -1057,7 +1057,7 @@ async function generateBwRulesAndTokensPdf(totalSongs) {
   doc.end();
   const buf = await done;
   await fs.writeFile(outPath, buf);
-  console.log(`  [PDF S/W] Worship-Hitster-SW-Regeln-und-Tokens-A4.pdf — 2 Seiten (${(buf.length / 1024).toFixed(0)} KB)`);
+  console.log(`  [PDF S/W] HimmelHits-SW-Regeln-und-Tokens-A4.pdf — 2 Seiten (${(buf.length / 1024).toFixed(0)} KB)`);
 }
 
 function drawBwMiniFrontCard(doc, song, x, y, size) {
@@ -1082,7 +1082,7 @@ function drawBwMiniFrontCard(doc, song, x, y, size) {
     .font('Helvetica-Bold')
     .fontSize(4.2)
     .fillColor('#111111')
-    .text('WORSHIP HITSTER', x + 1.8 * MM, y + 3.0 * MM, {
+    .text('HIMMELHITS', x + 1.8 * MM, y + 3.0 * MM, {
       width: size - 3.6 * MM,
       align: 'center',
       characterSpacing: 0.4,
@@ -1225,8 +1225,8 @@ async function generateBwMiniDeckPdf(filename, deckTitle, cards) {
     margin: 0,
     autoFirstPage: false,
     info: {
-      Title: `Worship Hitster (S/W Mini 37×37 mm) — ${deckTitle}`,
-      Author: 'Worship Hitster',
+      Title: `HimmelHits (S/W Mini 37×37 mm) — ${deckTitle}`,
+      Author: 'HimmelHits',
       Subject: 'Ultra-sparsame 37×37 mm S/W A4-Duplex-Spielkarten (35 Karten pro Blatt)',
     },
   });
@@ -1250,7 +1250,7 @@ async function generateBwMiniDeckPdf(filename, deckTitle, cards) {
       .fontSize(6.4)
       .fillColor('#555555')
       .text(
-        `Worship Hitster (S/W Mini 37×37 mm)  •  ${deckTitle}  •  Blatt ${sheet + 1}/${totalSheets}  •  Vorderseite (QR)`,
+        `HimmelHits (S/W Mini 37×37 mm)  •  ${deckTitle}  •  Blatt ${sheet + 1}/${totalSheets}  •  Vorderseite (QR)`,
         miniMarginX,
         7.2 * MM,
         { width: miniGridW, align: 'center' }
@@ -1280,7 +1280,7 @@ async function generateBwMiniDeckPdf(filename, deckTitle, cards) {
       .fontSize(6.4)
       .fillColor('#555555')
       .text(
-        `Worship Hitster (S/W Mini 37×37 mm)  •  ${deckTitle}  •  Blatt ${sheet + 1}/${totalSheets}  •  Rückseite (Lösung)`,
+        `HimmelHits (S/W Mini 37×37 mm)  •  ${deckTitle}  •  Blatt ${sheet + 1}/${totalSheets}  •  Rückseite (Lösung)`,
         miniMarginX,
         7.2 * MM,
         { width: miniGridW, align: 'center' }
@@ -1323,24 +1323,24 @@ async function main() {
   const enSongs = songs.filter((s) => s.language === 'en');
 
   // Classic 65×65 mm Color Editions
-  await generateCardDeckPdf('Worship-Hitster-Starter-Deck-120-A4-Duplex.pdf', 'Starter-Deck (120 Karten)', starter);
-  await generateCardDeckPdf('Worship-Hitster-Komplett-A4-Duplex.pdf', `Komplett-Deck (${songs.length} Karten)`, songs);
-  await generateCardDeckPdf('Worship-Hitster-Deutsch-A4-Duplex.pdf', `Deutsch (${deSongs.length} Karten)`, deSongs);
-  await generateCardDeckPdf('Worship-Hitster-Englisch-A4-Duplex.pdf', `Englisch (${enSongs.length} Karten)`, enSongs);
+  await generateCardDeckPdf('HimmelHits-Starter-Deck-120-A4-Duplex.pdf', 'Starter-Deck (120 Karten)', starter);
+  await generateCardDeckPdf('HimmelHits-Komplett-A4-Duplex.pdf', `Komplett-Deck (${songs.length} Karten)`, songs);
+  await generateCardDeckPdf('HimmelHits-Deutsch-A4-Duplex.pdf', `Deutsch (${deSongs.length} Karten)`, deSongs);
+  await generateCardDeckPdf('HimmelHits-Englisch-A4-Duplex.pdf', `Englisch (${enSongs.length} Karten)`, enSongs);
   await generateRulesAndTokensPdf(songs.length);
 
   // Toner-saving 48×48 mm Black & White Compact Editions (IDENTICAL QR codes!)
-  await generateBwCompactDeckPdf('Worship-Hitster-SW-Kompakt-Starter-120-A4-Duplex.pdf', 'Starter-Deck (120 Karten)', starter);
-  await generateBwCompactDeckPdf('Worship-Hitster-SW-Kompakt-Komplett-A4-Duplex.pdf', `Komplett-Deck (${songs.length} Karten)`, songs);
-  await generateBwCompactDeckPdf('Worship-Hitster-SW-Kompakt-Deutsch-A4-Duplex.pdf', `Deutsch (${deSongs.length} Karten)`, deSongs);
-  await generateBwCompactDeckPdf('Worship-Hitster-SW-Kompakt-Englisch-A4-Duplex.pdf', `Englisch (${enSongs.length} Karten)`, enSongs);
+  await generateBwCompactDeckPdf('HimmelHits-SW-Kompakt-Starter-120-A4-Duplex.pdf', 'Starter-Deck (120 Karten)', starter);
+  await generateBwCompactDeckPdf('HimmelHits-SW-Kompakt-Komplett-A4-Duplex.pdf', `Komplett-Deck (${songs.length} Karten)`, songs);
+  await generateBwCompactDeckPdf('HimmelHits-SW-Kompakt-Deutsch-A4-Duplex.pdf', `Deutsch (${deSongs.length} Karten)`, deSongs);
+  await generateBwCompactDeckPdf('HimmelHits-SW-Kompakt-Englisch-A4-Duplex.pdf', `Englisch (${enSongs.length} Karten)`, enSongs);
   await generateBwRulesAndTokensPdf(songs.length);
 
   // Ultra-saving 37×37 mm Black & White Mini Editions (35 cards/sheet, IDENTICAL QR codes!)
-  await generateBwMiniDeckPdf('Worship-Hitster-SW-Mini-Starter-120-A4-Duplex.pdf', 'Starter-Deck (120 Karten)', starter);
-  await generateBwMiniDeckPdf('Worship-Hitster-SW-Mini-Komplett-A4-Duplex.pdf', `Komplett-Deck (${songs.length} Karten)`, songs);
-  await generateBwMiniDeckPdf('Worship-Hitster-SW-Mini-Deutsch-A4-Duplex.pdf', `Deutsch (${deSongs.length} Karten)`, deSongs);
-  await generateBwMiniDeckPdf('Worship-Hitster-SW-Mini-Englisch-A4-Duplex.pdf', `Englisch (${enSongs.length} Karten)`, enSongs);
+  await generateBwMiniDeckPdf('HimmelHits-SW-Mini-Starter-120-A4-Duplex.pdf', 'Starter-Deck (120 Karten)', starter);
+  await generateBwMiniDeckPdf('HimmelHits-SW-Mini-Komplett-A4-Duplex.pdf', `Komplett-Deck (${songs.length} Karten)`, songs);
+  await generateBwMiniDeckPdf('HimmelHits-SW-Mini-Deutsch-A4-Duplex.pdf', `Deutsch (${deSongs.length} Karten)`, deSongs);
+  await generateBwMiniDeckPdf('HimmelHits-SW-Mini-Englisch-A4-Duplex.pdf', `Englisch (${enSongs.length} Karten)`, enSongs);
 
   console.log('\nAll 14 PDFs generated in ./print/');
 

@@ -319,7 +319,7 @@ export function SettingsView({
         <p className="muted-sm">
           <strong>iPhone (Safari):</strong> Tippe unten auf <em>Teilen</em> → <em>„Zum Home-Bildschirm“</em>.<br />
           <strong>Android (Chrome):</strong> Tippe auf das <em>⋮ Menü</em> → <em>„App installieren“</em>.<br />
-          Danach startet Worship Hitster im Vollbild wie eine echte App — komplett ohne App Store!
+          Danach startet HimmelHits im Vollbild wie eine echte App — komplett ohne App Store!
         </p>
       </section>
     </div>

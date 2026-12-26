@@ -41,7 +41,7 @@ export function findSongByInput(songs: WorshipSong[], raw: string): WorshipSong 
 
 /**
  * Checks whether placing a song with `year` into `slotIndex` of `sortedYears` is valid.
- * Equal years ALWAYS count as correct in Hitster!
+ * Equal years ALWAYS count as correct!
  */
 export function isSlotCorrect(year: number, sortedYears: number[], slotIndex: number): boolean {
   if (slotIndex < 0 || slotIndex > sortedYears.length) return false;

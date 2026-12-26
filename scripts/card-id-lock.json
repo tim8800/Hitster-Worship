@@ -2518,5 +2518,365 @@
     "year": 1984,
     "era": "70er-80er",
     "starterDeck": false
+  },
+  "WH-316": {
+    "cardNumber": 316,
+    "title": "Garden in Manhattan",
+    "language": "en",
+    "year": 2023,
+    "era": "2020er",
+    "starterDeck": false
+  },
+  "WH-317": {
+    "cardNumber": 317,
+    "title": "Alles Gute",
+    "language": "de",
+    "year": 2012,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-318": {
+    "cardNumber": 318,
+    "title": "Mit Dir renn ich los",
+    "language": "de",
+    "year": 2015,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-319": {
+    "cardNumber": 319,
+    "title": "In aller Welt",
+    "language": "de",
+    "year": 2009,
+    "era": "90er-2000er",
+    "starterDeck": false
+  },
+  "WH-320": {
+    "cardNumber": 320,
+    "title": "Fresh Wind",
+    "language": "en",
+    "year": 2021,
+    "era": "2020er",
+    "starterDeck": false
+  },
+  "WH-321": {
+    "cardNumber": 321,
+    "title": "Same Power",
+    "language": "en",
+    "year": 2015,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-322": {
+    "cardNumber": 322,
+    "title": "Gut geliebt",
+    "language": "de",
+    "year": 2026,
+    "era": "2020er",
+    "starterDeck": false
+  },
+  "WH-323": {
+    "cardNumber": 323,
+    "title": "Gott ist die Liebe",
+    "language": "de",
+    "year": 1856,
+    "era": "klassiker",
+    "starterDeck": false
+  },
+  "WH-324": {
+    "cardNumber": 324,
+    "title": "It Is Well",
+    "language": "en",
+    "year": 2014,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-325": {
+    "cardNumber": 325,
+    "title": "Was für ein König",
+    "language": "de",
+    "year": 2011,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-326": {
+    "cardNumber": 326,
+    "title": "You Make Me Brave",
+    "language": "en",
+    "year": 2014,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-327": {
+    "cardNumber": 327,
+    "title": "Tear Off the Roof",
+    "language": "en",
+    "year": 2023,
+    "era": "2020er",
+    "starterDeck": false
+  },
+  "WH-328": {
+    "cardNumber": 328,
+    "title": "Cannons",
+    "language": "en",
+    "year": 2007,
+    "era": "90er-2000er",
+    "starterDeck": false
+  },
+  "WH-329": {
+    "cardNumber": 329,
+    "title": "Christ Be All Around Me",
+    "language": "en",
+    "year": 2014,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-330": {
+    "cardNumber": 330,
+    "title": "Victory in Jesus",
+    "language": "en",
+    "year": 1939,
+    "era": "klassiker",
+    "starterDeck": false
+  },
+  "WH-331": {
+    "cardNumber": 331,
+    "title": "Fishes and Loaves",
+    "language": "en",
+    "year": 2024,
+    "era": "2020er",
+    "starterDeck": false
+  },
+  "WH-332": {
+    "cardNumber": 332,
+    "title": "O komm, o komm, Immanuel",
+    "language": "de",
+    "year": 1710,
+    "era": "klassiker",
+    "starterDeck": false
+  },
+  "WH-333": {
+    "cardNumber": 333,
+    "title": "Abide",
+    "language": "en",
+    "year": 2022,
+    "era": "2020er",
+    "starterDeck": false
+  },
+  "WH-334": {
+    "cardNumber": 334,
+    "title": "My Testimony",
+    "language": "en",
+    "year": 2020,
+    "era": "2020er",
+    "starterDeck": false
+  },
+  "WH-335": {
+    "cardNumber": 335,
+    "title": "Bleib bei mir, Herr",
+    "language": "de",
+    "year": 1847,
+    "era": "klassiker",
+    "starterDeck": false
+  },
+  "WH-336": {
+    "cardNumber": 336,
+    "title": "Highlands (Song of Ascent)",
+    "language": "en",
+    "year": 2019,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-337": {
+    "cardNumber": 337,
+    "title": "Der Himmel leuchtet",
+    "language": "de",
+    "year": 2019,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-338": {
+    "cardNumber": 338,
+    "title": "Mein Herz brennt",
+    "language": "de",
+    "year": 2001,
+    "era": "90er-2000er",
+    "starterDeck": false
+  },
+  "WH-339": {
+    "cardNumber": 339,
+    "title": "Worthy",
+    "language": "en",
+    "year": 2019,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-340": {
+    "cardNumber": 340,
+    "title": "Altar",
+    "language": "en",
+    "year": 2024,
+    "era": "2020er",
+    "starterDeck": false
+  },
+  "WH-341": {
+    "cardNumber": 341,
+    "title": "I Surrender",
+    "language": "en",
+    "year": 2011,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-342": {
+    "cardNumber": 342,
+    "title": "Because He Lives (Amen)",
+    "language": "en",
+    "year": 2014,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-343": {
+    "cardNumber": 343,
+    "title": "Grace to Grace",
+    "language": "en",
+    "year": 2016,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-344": {
+    "cardNumber": 344,
+    "title": "Worthy of It All",
+    "language": "en",
+    "year": 2012,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-345": {
+    "cardNumber": 345,
+    "title": "Alpha und Omega",
+    "language": "de",
+    "year": 2025,
+    "era": "2020er",
+    "starterDeck": false
+  },
+  "WH-346": {
+    "cardNumber": 346,
+    "title": "Nah an Dein Herz",
+    "language": "de",
+    "year": 2015,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-347": {
+    "cardNumber": 347,
+    "title": "Privileg zu sein",
+    "language": "de",
+    "year": 2010,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-348": {
+    "cardNumber": 348,
+    "title": "Größer als jede Macht der Welt",
+    "language": "de",
+    "year": 2001,
+    "era": "90er-2000er",
+    "starterDeck": false
+  },
+  "WH-349": {
+    "cardNumber": 349,
+    "title": "O Praise the Name (Anástasis)",
+    "language": "en",
+    "year": 2015,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-350": {
+    "cardNumber": 350,
+    "title": "Champion",
+    "language": "en",
+    "year": 2020,
+    "era": "2020er",
+    "starterDeck": false
+  },
+  "WH-351": {
+    "cardNumber": 351,
+    "title": "He Knows My Name",
+    "language": "en",
+    "year": 1996,
+    "era": "90er-2000er",
+    "starterDeck": false
+  },
+  "WH-352": {
+    "cardNumber": 352,
+    "title": "Be Thou My Vision",
+    "language": "en",
+    "year": 1905,
+    "era": "klassiker",
+    "starterDeck": false
+  },
+  "WH-353": {
+    "cardNumber": 353,
+    "title": "We Praise You",
+    "language": "en",
+    "year": 2020,
+    "era": "2020er",
+    "starterDeck": false
+  },
+  "WH-354": {
+    "cardNumber": 354,
+    "title": "The Anthem",
+    "language": "en",
+    "year": 2012,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-355": {
+    "cardNumber": 355,
+    "title": "Dass ich Dich erleben darf",
+    "language": "de",
+    "year": 2015,
+    "era": "2010er",
+    "starterDeck": false
+  },
+  "WH-356": {
+    "cardNumber": 356,
+    "title": "Sure Been Good",
+    "language": "en",
+    "year": 2023,
+    "era": "2020er",
+    "starterDeck": false
+  },
+  "WH-357": {
+    "cardNumber": 357,
+    "title": "Ich steh an deiner Krippen hier",
+    "language": "de",
+    "year": 1653,
+    "era": "klassiker",
+    "starterDeck": false
+  },
+  "WH-358": {
+    "cardNumber": 358,
+    "title": "This Little Light of Mine",
+    "language": "en",
+    "year": 1920,
+    "era": "klassiker",
+    "starterDeck": false
+  },
+  "WH-359": {
+    "cardNumber": 359,
+    "title": "Herr, deine Güte reicht so weit",
+    "language": "de",
+    "year": 1965,
+    "era": "klassiker",
+    "starterDeck": false
+  },
+  "WH-360": {
+    "cardNumber": 360,
+    "title": "What an Awesome God",
+    "language": "en",
+    "year": 2025,
+    "era": "2020er",
+    "starterDeck": false
   }
 }
