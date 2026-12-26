@@ -36,6 +36,15 @@ const BAD_WORDS = [
   'knabenchor',
   'orgelmusik',
   'pipe organ',
+  'klingendes gesangbuch',
+  'vorspiel',
+  'mitsingen',
+  'mistsingen',
+  'bernd dietrich',
+  'piano hymnal',
+  'accompaniment',
+  'guntermann',
+  'organ accompaniments',
   'medley',
 ];
 

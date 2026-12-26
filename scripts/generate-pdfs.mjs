@@ -1050,6 +1050,17 @@ async function main() {
   await generateBwRulesAndTokensPdf(songs.length);
 
   console.log('\nAll 10 PDFs generated in ./print/');
+
+  // Sync generated PDFs into public/print/ so the hosted website offers direct PDF downloads
+  const publicPrintDir = path.join(ROOT, 'public', 'print');
+  await fs.mkdir(publicPrintDir, { recursive: true });
+  const files = await fs.readdir(PRINT_DIR);
+  for (const f of files) {
+    if (f.endsWith('.pdf')) {
+      await fs.copyFile(path.join(PRINT_DIR, f), path.join(publicPrintDir, f));
+    }
+  }
+  console.log('Synced 10 PDFs to ./public/print/ for direct website downloads.');
 }
 
 main().catch((err) => {

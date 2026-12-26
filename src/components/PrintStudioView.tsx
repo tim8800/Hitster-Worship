@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { FileText, Printer, Scissors, ShieldCheck } from 'lucide-react';
+import { Download, FileText, Printer, Scissors, ShieldCheck } from 'lucide-react';
 import { ERA_BY_ID, type SongLanguage, type WorshipSong } from '../types';
 
 interface PrintStudioViewProps {
@@ -172,11 +172,19 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
           {bwPdfs.map((pdf) => (
             <div key={pdf.name} className="pdf-item bw-item">
               <FileText size={19} className="pdf-icon-bw" />
-              <div className="pdf-info">
+              <div className="pdf-info flex-1">
                 <strong>{pdf.title}</strong>
                 <div className="muted-xs">{pdf.meta}</div>
                 <code className="pdf-filename">print/{pdf.name}</code>
               </div>
+              <a
+                href={`./print/${pdf.name}`}
+                download={pdf.name}
+                className="btn btn-secondary btn-sm"
+              >
+                <Download size={14} />
+                <span>PDF</span>
+              </a>
             </div>
           ))}
         </div>
@@ -186,11 +194,19 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
           {colorPdfs.map((pdf) => (
             <div key={pdf.name} className="pdf-item">
               <FileText size={19} className="pdf-icon" />
-              <div className="pdf-info">
+              <div className="pdf-info flex-1">
                 <strong>{pdf.title}</strong>
                 <div className="muted-xs">{pdf.meta}</div>
                 <code className="pdf-filename">print/{pdf.name}</code>
               </div>
+              <a
+                href={`./print/${pdf.name}`}
+                download={pdf.name}
+                className="btn btn-gold-outline btn-sm"
+              >
+                <Download size={14} />
+                <span>PDF</span>
+              </a>
             </div>
           ))}
         </div>
@@ -299,7 +315,7 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
           const isBw = printStyle === 'bw48';
 
           return (
-            <div key={sIdx}>
+            <Fragment key={sIdx}>
               <div className="a4-sheet">
                 <div className={isBw ? 'a4-grid-bw' : 'a4-grid'}>
                   {padded.map((song, i) => (
@@ -349,7 +365,7 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
                   })}
                 </div>
               </div>
-            </div>
+            </Fragment>
           );
         })}
       </div>
