@@ -157,7 +157,7 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
       <section className="glass-panel section-card no-print">
         <h2><Printer size={20} /> Druck-Studio (3 Größen: 65 / 48 / 37 mm)</h2>
         <p className="muted-sm">
-          Alle <strong>14 fertigen PDFs</strong> liegen sofort druckbereit in <code>./print/</code> — direkt hier herunterladbar.
+          Alle <strong>15 fertigen PDFs</strong> liegen sofort druckbereit in <code>./print/</code> — direkt hier herunterladbar.
         </p>
 
         <div className="compat-banner">
@@ -168,6 +168,28 @@ export function PrintStudioView({ songs }: PrintStudioViewProps) {
               Die QR-Codes (<code>WH-001</code> bis <code>WH-{String(baseCount).padStart(3, '0')}</code>) sind in
               allen 3 Größen (Farbe 65 mm, S/W Kompakt 48 mm &amp; S/W Mini 37 mm) identisch und bleiben auch bei künftigen Updates unverändert.
             </div>
+          </div>
+        </div>
+
+        <h4 className="pdf-group-title">Erklär- &amp; Startkarten (mit Website-QR-Code)</h4>
+        <div className="pdf-list">
+          <div className="pdf-item bw-item">
+            <FileText size={19} className="pdf-icon" />
+            <div className="pdf-info flex-1">
+              <strong>Erklärkarten mit Website-QR-Code (alle Größen!)</strong>
+              <div className="muted-xs">
+                1 Blatt Duplex · 3× 65 mm Farbe, 4× 48 mm S/W, 5× 37 mm S/W Mini &amp; 2× Tischkarten (85×55 mm)
+              </div>
+              <code className="pdf-filename">print/HimmelHits-Erklaerkarten-A4-Duplex.pdf</code>
+            </div>
+            <a
+              href="./print/HimmelHits-Erklaerkarten-A4-Duplex.pdf"
+              download="HimmelHits-Erklaerkarten-A4-Duplex.pdf"
+              className="btn btn-primary btn-sm"
+            >
+              <Download size={14} />
+              <span>PDF</span>
+            </a>
           </div>
         </div>
 

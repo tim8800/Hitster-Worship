@@ -34,6 +34,8 @@ const GOLD_LIGHT = '#f2d080';
 const CREAM = '#faf8f2';
 const INK = '#161b2e';
 const MUTED = '#5a6175';
+const SITE_URL = 'https://tim8800.github.io/himmelhits/';
+const SITE_LABEL = 'tim8800.github.io/himmelhits';
 
 function drawCropMarks(doc, color = '#b8bcc9') {
   doc.save();
@@ -525,11 +527,32 @@ async function generateRulesAndTokensPdf(totalSongs) {
       { width: w - 10 * MM, lineGap: 2.3 }
     );
 
-  // Subtle Tim Sound credit footer on rules page (never touches cards/QR codes!)
+  // Bottom bar on rules page: Website QR code (left) + Tim Sound credit logo (right)
+  const footQr = 18 * MM;
+  const footQrY = PAGE_H - 27 * MM;
+  doc
+    .roundedRect(m - 1 * MM, footQrY - 1 * MM, footQr + 2 * MM, footQr + 2 * MM, 1.4 * MM)
+    .fillColor('#ffffff')
+    .fill()
+    .lineWidth(0.5)
+    .strokeColor('#d5d9e2')
+    .stroke();
+  drawQrVector(doc, SITE_URL, m + footQr / 2, footQrY + footQr / 2, footQr);
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(7.4)
+    .fillColor(NAVY)
+    .text('Web-App direkt öffnen', m + footQr + 3.5 * MM, footQrY + 4.8 * MM, { width: 62 * MM });
+  doc
+    .font('Helvetica')
+    .fontSize(6.6)
+    .fillColor(MUTED)
+    .text(SITE_LABEL, m + footQr + 3.5 * MM, footQrY + 8.6 * MM, { width: 62 * MM });
+
   try {
     const logoPath = path.join(ROOT, 'public', 'tim-sound-logo.png');
     await fs.access(logoPath);
-    const footY = PAGE_H - 18.5 * MM;
+    const footY = PAGE_H - 21 * MM;
     doc
       .font('Helvetica')
       .fontSize(7.6)
@@ -987,11 +1010,30 @@ async function generateBwRulesAndTokensPdf(totalSongs) {
       { width: w - 10 * MM, lineGap: 2.5 }
     );
 
-  // Subtle Tim Sound credit footer on S/W rules page
+  // Bottom bar on S/W rules page: Website QR code (left) + Tim Sound credit logo (right)
+  const swFootQr = 18 * MM;
+  const swFootQrY = PAGE_H - 27 * MM;
+  doc
+    .roundedRect(m - 1 * MM, swFootQrY - 1 * MM, swFootQr + 2 * MM, swFootQr + 2 * MM, 1.4 * MM)
+    .lineWidth(0.5)
+    .strokeColor('#555555')
+    .stroke();
+  drawQrVector(doc, SITE_URL, m + swFootQr / 2, swFootQrY + swFootQr / 2, swFootQr);
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(7.4)
+    .fillColor('#111111')
+    .text('Web-App direkt öffnen', m + swFootQr + 3.5 * MM, swFootQrY + 4.8 * MM, { width: 62 * MM });
+  doc
+    .font('Helvetica')
+    .fontSize(6.6)
+    .fillColor('#444444')
+    .text(SITE_LABEL, m + swFootQr + 3.5 * MM, swFootQrY + 8.6 * MM, { width: 62 * MM });
+
   try {
     const logoPath = path.join(ROOT, 'public', 'tim-sound-logo.png');
     await fs.access(logoPath);
-    const footY = PAGE_H - 18.5 * MM;
+    const footY = PAGE_H - 21 * MM;
     doc
       .font('Helvetica')
       .fontSize(7.6)
@@ -1311,6 +1353,297 @@ async function generateBwMiniDeckPdf(filename, deckTitle, cards) {
   console.log(`  [PDF MINI] ${filename} — ${cards.length} Karten, ${totalSheets * 2} Seiten (${(buf.length / 1024).toFixed(0)} KB)`);
 }
 
+async function generateInfoCardsPdf() {
+  const outPath = path.join(PRINT_DIR, 'HimmelHits-Erklaerkarten-A4-Duplex.pdf');
+  const doc = new PDFDocument({
+    size: [PAGE_W, PAGE_H],
+    margin: 0,
+    autoFirstPage: false,
+    info: {
+      Title: 'HimmelHits — Erklär- & Startkarten mit Website-QR-Code',
+      Author: 'HimmelHits / Tim Sound',
+      Subject: 'Passend zu 65×65 mm, 48×48 mm, 37×37 mm & Tischkarten (85×55 mm)',
+    },
+  });
+
+  const chunks = [];
+  doc.on('data', (c) => chunks.push(c));
+  const done = new Promise((resolve, reject) => {
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+  });
+
+  let hasLogo = false;
+  const logoPath = path.join(ROOT, 'public', 'tim-sound-logo.png');
+  try {
+    await fs.access(logoPath);
+    hasLogo = true;
+  } catch {
+    hasLogo = false;
+  }
+
+  const drawCutBox = (x, y, w, h) => {
+    doc.save();
+    doc.strokeColor('#c5c9d4').lineWidth(0.25).dash(2, { space: 2 }).rect(x, y, w, h).stroke().undash();
+    doc.restore();
+  };
+
+  // Row specs (all horizontally centered on A4; back mirrors x -> PAGE_W - x - w!)
+  const rows = [
+    { kind: 'color65', count: 3, w: 65 * MM, h: 65 * MM, y: 24 * MM, label: 'Farbe Klassisch (3 × 65×65 mm)' },
+    { kind: 'bw48', count: 4, w: 48 * MM, h: 48 * MM, y: 100 * MM, label: 'S/W Kompakt (4 × 48×48 mm)' },
+    { kind: 'bw37', count: 5, w: 37 * MM, h: 37 * MM, y: 160 * MM, label: 'S/W Mini (5 × 37×37 mm)' },
+    { kind: 'table', count: 2, w: 85 * MM, h: 55 * MM, y: 210 * MM, label: 'Tisch- / Box-Karten (2 × 85×55 mm)' },
+  ];
+
+  // PAGE 1: FRONTS (Website QR Code!)
+  doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
+  doc
+    .font('Helvetica')
+    .fontSize(7)
+    .fillColor('#6b7280')
+    .text(
+      'HimmelHits  •  Erklär- & Startkarten mit Website-QR-Code  •  Vorderseite (QR)',
+      10 * MM,
+      8 * MM,
+      { width: PAGE_W - 20 * MM, align: 'center' }
+    );
+  doc
+    .font('Helvetica')
+    .fontSize(6.2)
+    .fillColor('#8a90a2')
+    .text(
+      'Druckeinstellung: 100 % Skalierung (Tatsächliche Größe)  •  Beidseitig über LANGE KANTE wenden  •  Passt zu allen 3 Kartendecks',
+      10 * MM,
+      PAGE_H - 12 * MM,
+      { width: PAGE_W - 20 * MM, align: 'center' }
+    );
+
+  for (const row of rows) {
+    const totalW = row.count * row.w;
+    const startX = (PAGE_W - totalW) / 2;
+
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(6.2)
+      .fillColor('#7c8294')
+      .text(row.label, startX, row.y - 4.2 * MM, { width: totalW, align: 'left' });
+
+    for (let i = 0; i < row.count; i++) {
+      const x = startX + i * row.w;
+      const y = row.y;
+      drawCutBox(x, y, row.w, row.h);
+
+      if (row.kind === 'color65') {
+        const pad = 3.2 * MM;
+        const innerS = row.w - pad * 2;
+        const cx = x + row.w / 2;
+        doc.fillColor(CREAM).rect(x, y, row.w, row.h).fill();
+        doc.roundedRect(x + pad, y + pad, innerS, innerS, 3 * MM).lineWidth(1.3).strokeColor(NAVY).stroke();
+        doc.roundedRect(x + pad + 1.3 * MM, y + pad + 1.3 * MM, innerS - 2.6 * MM, innerS - 2.6 * MM, 2.2 * MM).lineWidth(0.55).strokeColor(GOLD).stroke();
+        doc.font('Helvetica-Bold').fontSize(7.4).fillColor(NAVY).text('HIMMELHITS', x + 4 * MM, y + 6.4 * MM, { width: row.w - 8 * MM, align: 'center', characterSpacing: 1.0 });
+        doc.font('Helvetica-Bold').fontSize(5.4).fillColor(GOLD).text('APP & QR-SCANNER STARTEN', x + 4 * MM, y + 10.1 * MM, { width: row.w - 8 * MM, align: 'center', characterSpacing: 0.4 });
+        const qrS = 31 * MM;
+        const qrCy = y + 30.2 * MM;
+        doc.roundedRect(cx - qrS / 2 - 1 * MM, qrCy - qrS / 2 - 1 * MM, qrS + 2 * MM, qrS + 2 * MM, 1.5 * MM).fillColor('#ffffff').fill().lineWidth(0.55).strokeColor('#dfd5be').stroke();
+        drawQrVector(doc, SITE_URL, cx, qrCy, qrS);
+        doc.font('Helvetica-Bold').fontSize(5.0).fillColor(NAVY).text(SITE_LABEL, x + 4 * MM, y + 48.2 * MM, { width: row.w - 8 * MM, align: 'center' });
+        if (hasLogo) {
+          doc.image(logoPath, cx - 8.5 * MM, y + 51.8 * MM, { width: 17 * MM });
+        }
+      } else if (row.kind === 'bw48') {
+        const pad = 2.0 * MM;
+        const innerS = row.w - pad * 2;
+        const cx = x + row.w / 2;
+        doc.fillColor('#ffffff').rect(x, y, row.w, row.h).fill();
+        doc.roundedRect(x + pad, y + pad, innerS, innerS, 2.1 * MM).lineWidth(0.8).strokeColor('#111111').stroke();
+        doc.font('Helvetica-Bold').fontSize(5.6).fillColor('#111111').text('HIMMELHITS', x + 2 * MM, y + 4.0 * MM, { width: row.w - 4 * MM, align: 'center', characterSpacing: 0.7 });
+        doc.font('Helvetica-Bold').fontSize(4.2).fillColor('#444444').text('APP STARTEN', x + 2 * MM, y + 6.9 * MM, { width: row.w - 4 * MM, align: 'center', characterSpacing: 0.4 });
+        const qrS = 23.5 * MM;
+        const qrCy = y + 22.8 * MM;
+        doc.roundedRect(cx - qrS / 2 - 0.8 * MM, qrCy - qrS / 2 - 0.8 * MM, qrS + 1.6 * MM, qrS + 1.6 * MM, 1.0 * MM).lineWidth(0.35).strokeColor('#aaaaaa').stroke();
+        drawQrVector(doc, SITE_URL, cx, qrCy, qrS);
+        doc.font('Helvetica').fontSize(3.9).fillColor('#333333').text(SITE_LABEL, x + 2 * MM, y + 36.8 * MM, { width: row.w - 4 * MM, align: 'center' });
+        if (hasLogo) {
+          doc.image(logoPath, cx - 6.2 * MM, y + 39.2 * MM, { width: 12.4 * MM });
+        }
+      } else if (row.kind === 'bw37') {
+        const pad = 1.4 * MM;
+        const innerS = row.w - pad * 2;
+        const cx = x + row.w / 2;
+        doc.fillColor('#ffffff').rect(x, y, row.w, row.h).fill();
+        doc.roundedRect(x + pad, y + pad, innerS, innerS, 1.7 * MM).lineWidth(0.65).strokeColor('#111111').stroke();
+        doc.font('Helvetica-Bold').fontSize(4.3).fillColor('#111111').text('HIMMELHITS', x + 1.5 * MM, y + 2.8 * MM, { width: row.w - 3 * MM, align: 'center', characterSpacing: 0.4 });
+        doc.font('Helvetica-Bold').fontSize(3.4).fillColor('#444444').text('APP STARTEN', x + 1.5 * MM, y + 5.0 * MM, { width: row.w - 3 * MM, align: 'center' });
+        const qrS = 19.2 * MM;
+        const qrCy = y + 17.6 * MM;
+        doc.roundedRect(cx - qrS / 2 - 0.6 * MM, qrCy - qrS / 2 - 0.6 * MM, qrS + 1.2 * MM, qrS + 1.2 * MM, 0.8 * MM).lineWidth(0.3).strokeColor('#aaaaaa').stroke();
+        drawQrVector(doc, SITE_URL, cx, qrCy, qrS);
+        doc.font('Helvetica-Bold').fontSize(3.2).fillColor('#222222').text(SITE_LABEL, x + 1.2 * MM, y + 29.0 * MM, { width: row.w - 2.4 * MM, align: 'center' });
+        doc.font('Helvetica').fontSize(3.1).fillColor('#555555').text('Rückseite: Kurzregeln', x + 1.2 * MM, y + 31.8 * MM, { width: row.w - 2.4 * MM, align: 'center' });
+      } else if (row.kind === 'table') {
+        const pad = 2.6 * MM;
+        const innerW = row.w - pad * 2;
+        const innerH = row.h - pad * 2;
+        doc.fillColor(CREAM).rect(x, y, row.w, row.h).fill();
+        doc.roundedRect(x + pad, y + pad, innerW, innerH, 2.8 * MM).lineWidth(1.25).strokeColor(NAVY).stroke();
+        doc.roundedRect(x + pad + 1.1 * MM, y + pad + 1.1 * MM, innerW - 2.2 * MM, innerH - 2.2 * MM, 2.1 * MM).lineWidth(0.5).strokeColor(GOLD).stroke();
+        const qrS = 35 * MM;
+        const qrX = x + 6.5 * MM;
+        const qrY = y + (row.h - qrS) / 2;
+        doc.roundedRect(qrX - 1 * MM, qrY - 1 * MM, qrS + 2 * MM, qrS + 2 * MM, 1.5 * MM).fillColor('#ffffff').fill().lineWidth(0.5).strokeColor('#dfd5be').stroke();
+        drawQrVector(doc, SITE_URL, qrX + qrS / 2, qrY + qrS / 2, qrS);
+
+        const tx = qrX + qrS + 4.5 * MM;
+        const tw = x + row.w - pad - 3 * MM - tx;
+        doc.font('Helvetica-Bold').fontSize(11.5).fillColor(NAVY).text('HIMMELHITS', tx, y + 9.5 * MM, { width: tw, characterSpacing: 0.6 });
+        doc.font('Helvetica-Bold').fontSize(6.2).fillColor(GOLD).text('CHRISTLICHES WORSHIP-SPIEL', tx, y + 16.0 * MM, { width: tw });
+        doc.moveTo(tx, y + 20.5 * MM).lineTo(tx + 20 * MM, y + 20.5 * MM).lineWidth(0.8).strokeColor(GOLD).stroke();
+        doc.font('Helvetica').fontSize(6.6).fillColor(INK).text('1. Handy-Kamera öffnen\n2. QR-Code scannen\n3. Sofort spoilerfrei spielen!', tx, y + 23.0 * MM, { width: tw, lineGap: 2.2 });
+        doc.font('Helvetica-Bold').fontSize(5.0).fillColor(MUTED).text(SITE_LABEL, tx, y + 38.2 * MM, { width: tw });
+        if (hasLogo) {
+          doc.image(logoPath, tx, y + 41.2 * MM, { width: 17 * MM });
+        }
+      }
+    }
+  }
+
+  // PAGE 2: BACKS (Short Rules — EXACTLY MIRRORED for Long-Edge Duplex!)
+  doc.addPage({ size: [PAGE_W, PAGE_H], margin: 0 });
+  doc
+    .font('Helvetica')
+    .fontSize(7)
+    .fillColor('#6b7280')
+    .text(
+      'HimmelHits  •  Erklär- & Startkarten  •  Rückseite (Kurzregeln, gespiegelt)',
+      10 * MM,
+      8 * MM,
+      { width: PAGE_W - 20 * MM, align: 'center' }
+    );
+  doc
+    .font('Helvetica')
+    .fontSize(6.2)
+    .fillColor('#8a90a2')
+    .text(
+      'Gespiegelte Rückseite (Duplex: Lange Kante wenden)  •  Passt zu Farbe 65 mm, S/W 48 mm & S/W Mini 37 mm',
+      10 * MM,
+      PAGE_H - 12 * MM,
+      { width: PAGE_W - 20 * MM, align: 'center' }
+    );
+
+  for (const row of rows) {
+    const totalW = row.count * row.w;
+    const startX = (PAGE_W - totalW) / 2;
+
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(6.2)
+      .fillColor('#7c8294')
+      .text(row.label, startX, row.y - 4.2 * MM, { width: totalW, align: 'left' });
+
+    for (let i = 0; i < row.count; i++) {
+      const frontX = startX + i * row.w;
+      const x = PAGE_W - frontX - row.w; // Exact horizontal mirror across A4 sheet!
+      const y = row.y;
+      drawCutBox(x, y, row.w, row.h);
+
+      if (row.kind === 'color65') {
+        const pad = 3.2 * MM;
+        const innerS = row.w - pad * 2;
+        doc.fillColor('#ffffff').rect(x, y, row.w, row.h).fill();
+        doc.roundedRect(x + pad, y + pad, innerS, innerS, 3 * MM).fillColor(CREAM).fill().lineWidth(1.3).strokeColor(NAVY).stroke();
+        doc.save();
+        doc.roundedRect(x + pad, y + pad, innerS, 8.8 * MM, 2.8 * MM).clip();
+        doc.fillColor(NAVY).rect(x + pad, y + pad, innerS, 8.8 * MM).fill();
+        doc.restore();
+        doc.fillColor(NAVY).rect(x + pad, y + pad + 5.2 * MM, innerS, 3.6 * MM).fill();
+        doc.font('Helvetica-Bold').fontSize(6.8).fillColor(GOLD_LIGHT).text("SO GEHT'S — REGELN", x + pad + 1 * MM, y + pad + 2.7 * MM, { width: innerS - 2 * MM, align: 'center', characterSpacing: 0.6 });
+
+        doc.font('Helvetica').fontSize(6.1).fillColor(INK).text(
+          '1. Start: 1 offene Karte + 2 Tokens pro Team.\n\n' +
+            '2. Scannen: Song-QR mit der Web-App scannen & Play.\n\n' +
+            '3. Einordnen: Vor, nach oder zwischen eigene Karten (Originaljahr!).\n\n' +
+            '4. Token-Steal: Vor dem Auflösen 1 Token setzen & andere Lücke tippen.\n\n' +
+            '5. Bonus & Sieg: Titel + Interpret = +1 Token. Ziel: 10 Karten!',
+          x + pad + 3.2 * MM,
+          y + pad + 11.8 * MM,
+          { width: innerS - 6.4 * MM, lineGap: 0.85 }
+        );
+        doc.font('Helvetica-Bold').fontSize(4.7).fillColor(GOLD).text(SITE_LABEL, x + pad, y + row.h - pad - 4.8 * MM, { width: innerS, align: 'center' });
+      } else if (row.kind === 'bw48') {
+        const pad = 2.0 * MM;
+        const innerS = row.w - pad * 2;
+        doc.fillColor('#ffffff').rect(x, y, row.w, row.h).fill();
+        doc.roundedRect(x + pad, y + pad, innerS, innerS, 2.1 * MM).lineWidth(0.8).strokeColor('#111111').stroke();
+        doc.font('Helvetica-Bold').fontSize(5.0).fillColor('#000000').text("SO GEHT'S", x + pad + 1 * MM, y + pad + 2.2 * MM, { width: innerS - 2 * MM, align: 'center', characterSpacing: 0.5 });
+        doc.moveTo(x + pad + 2.8 * MM, y + pad + 6.0 * MM).lineTo(x + row.w - pad - 2.8 * MM, y + pad + 6.0 * MM).lineWidth(0.5).strokeColor('#333333').stroke();
+        doc.font('Helvetica').fontSize(4.9).fillColor('#111111').text(
+          '1. Start: 1 Karte + 2 Tokens\n' +
+            '2. Song-QR scannen & hören\n' +
+            '3. Zeitlich einordnen (Jahr!)\n' +
+            '4. Dazwischenrufen: 1 Token\n' +
+            '5. Titel + Interpret = +1 Token\n' +
+            '• Gleiches Jahr = richtig\n' +
+            '• 3 Tokens = freie Karte\n' +
+            '• Ziel: 10 Karten im Strahl!',
+          x + pad + 2.6 * MM,
+          y + pad + 8.3 * MM,
+          { width: innerS - 5.2 * MM, lineGap: 1.55 }
+        );
+        doc.font('Helvetica-Bold').fontSize(3.9).fillColor('#444444').text(SITE_LABEL, x + pad, y + row.h - pad - 4.0 * MM, { width: innerS, align: 'center' });
+      } else if (row.kind === 'bw37') {
+        const pad = 1.4 * MM;
+        const innerS = row.w - pad * 2;
+        doc.fillColor('#ffffff').rect(x, y, row.w, row.h).fill();
+        doc.roundedRect(x + pad, y + pad, innerS, innerS, 1.7 * MM).lineWidth(0.65).strokeColor('#111111').stroke();
+        doc.font('Helvetica-Bold').fontSize(4.2).fillColor('#000000').text("SO GEHT'S", x + pad + 1 * MM, y + pad + 1.8 * MM, { width: innerS - 2 * MM, align: 'center', characterSpacing: 0.4 });
+        doc.moveTo(x + pad + 2 * MM, y + pad + 4.8 * MM).lineTo(x + row.w - pad - 2 * MM, y + pad + 4.8 * MM).lineWidth(0.4).strokeColor('#444444').stroke();
+        doc.font('Helvetica').fontSize(4.0).fillColor('#111111').text(
+          '1. 1 Karte + 2 Tokens\n' +
+            '2. QR scannen & hören\n' +
+            '3. Jahr einordnen\n' +
+            '4. Steal: 1 Token setzen\n' +
+            '5. Titel+Artist = +1 Token\n' +
+            '• 3 Tokens = 1 Karte\n' +
+            '• Ziel: 10 Karten!',
+          x + pad + 2.0 * MM,
+          y + pad + 6.4 * MM,
+          { width: innerS - 4.0 * MM, lineGap: 1.35 }
+        );
+        doc.font('Helvetica-Bold').fontSize(3.1).fillColor('#444444').text(SITE_LABEL, x + pad, y + row.h - pad - 3.3 * MM, { width: innerS, align: 'center' });
+      } else if (row.kind === 'table') {
+        const pad = 2.6 * MM;
+        const innerW = row.w - pad * 2;
+        const innerH = row.h - pad * 2;
+        doc.fillColor('#ffffff').rect(x, y, row.w, row.h).fill();
+        doc.roundedRect(x + pad, y + pad, innerW, innerH, 2.8 * MM).fillColor(CREAM).fill().lineWidth(1.25).strokeColor(NAVY).stroke();
+        doc.save();
+        doc.roundedRect(x + pad, y + pad, innerW, 9.0 * MM, 2.6 * MM).clip();
+        doc.fillColor(NAVY).rect(x + pad, y + pad, innerW, 9.0 * MM).fill();
+        doc.restore();
+        doc.fillColor(NAVY).rect(x + pad, y + pad + 5.2 * MM, innerW, 3.8 * MM).fill();
+        doc.font('Helvetica-Bold').fontSize(7.4).fillColor(GOLD_LIGHT).text('HIMMELHITS  •  KURZREGELN', x + pad, y + pad + 2.7 * MM, { width: innerW, align: 'center', characterSpacing: 0.7 });
+        doc.font('Helvetica').fontSize(6.5).fillColor(INK).text(
+          '• Start: Jedes Team startet mit 1 offenen Startkarte und 2 Tokens.\n' +
+            '• Zug: QR-Code der obersten Karte scannen & spoilerfrei anhören.\n' +
+            '• Einordnen: Links = älter, rechts = neuer (es zählt das Originaljahr; gleiches Jahr ist immer richtig!).\n' +
+            '• Dazwischenrufen: Vor dem Auflösen 1 Token setzen & eine andere Lücke tippen. Stimmt sie, wird die Karte gestohlen!\n' +
+            '• Bonus: Titel & Interpret korrekt = +1 Token (max. 5). Mit 3 Tokens eine freie Karte kaufen. Ziel: 10 Karten im Zeitstrahl!',
+          x + pad + 4.0 * MM,
+          y + pad + 11.8 * MM,
+          { width: innerW - 8.0 * MM, lineGap: 1.6 }
+        );
+        doc.font('Helvetica-Bold').fontSize(5.0).fillColor(GOLD).text(`${SITE_LABEL}  •  Auch komplett digital spielbar!`, x + pad, y + row.h - pad - 4.8 * MM, { width: innerW, align: 'center' });
+      }
+    }
+  }
+
+  doc.end();
+  const buf = await done;
+  await fs.writeFile(outPath, buf);
+  console.log(`  [PDF INFO] HimmelHits-Erklaerkarten-A4-Duplex.pdf — 14 Erklär-/Startkarten, 2 Seiten (${(buf.length / 1024).toFixed(0)} KB)`);
+}
+
 async function main() {
   await fs.mkdir(PRINT_DIR, { recursive: true });
   const raw = await fs.readFile(SONGS_PATH, 'utf8');
@@ -1342,7 +1675,10 @@ async function main() {
   await generateBwMiniDeckPdf('HimmelHits-SW-Mini-Deutsch-A4-Duplex.pdf', `Deutsch (${deSongs.length} Karten)`, deSongs);
   await generateBwMiniDeckPdf('HimmelHits-SW-Mini-Englisch-A4-Duplex.pdf', `Englisch (${enSongs.length} Karten)`, enSongs);
 
-  console.log('\nAll 14 PDFs generated in ./print/');
+  // Info & Start Cards with Website QR Code (matching ALL 3 sizes + table cards!)
+  await generateInfoCardsPdf();
+
+  console.log('\nAll 15 PDFs generated in ./print/');
 
   // Sync generated PDFs into public/print/ so the hosted website offers direct PDF downloads
   const publicPrintDir = path.join(ROOT, 'public', 'print');
@@ -1353,7 +1689,7 @@ async function main() {
       await fs.copyFile(path.join(PRINT_DIR, f), path.join(publicPrintDir, f));
     }
   }
-  console.log('Synced 14 PDFs to ./public/print/ for direct website downloads.');
+  console.log('Synced 15 PDFs to ./public/print/ for direct website downloads.');
 }
 
 main().catch((err) => {

@@ -38,13 +38,16 @@ describe('HimmelHits UI', () => {
     expect(screen.getByText('Meine Zeit steht in deinen Händen')).toBeInTheDocument();
   });
 
-  it('switches tabs and shows all 14 PDF download links in Print Studio', () => {
+  it('switches tabs and shows all 15 PDF download links in Print Studio', () => {
     render(<App />);
     const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     fireEvent.click(within(nav).getByRole('button', { name: 'Drucken' }));
 
     const downloads = screen.getAllByRole('link', { name: /PDF/i });
-    expect(downloads).toHaveLength(14);
+    expect(downloads).toHaveLength(15);
+    expect(
+      downloads.some((l) => l.getAttribute('href') === './print/HimmelHits-Erklaerkarten-A4-Duplex.pdf')
+    ).toBe(true);
     for (const link of downloads) {
       expect(link.getAttribute('href')).toMatch(/^\.\/print\/.*\.pdf$/);
     }
